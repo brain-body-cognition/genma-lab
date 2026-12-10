@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GenMA: interactive generative meta-analysis of experimental designs.">
+<title>GenMA Lab · Generative Meta-Analysis</title>
+<style>
+:root{--ink:#0b1e33;--muted:#586577;--faint:#9aa5b1;--line:#d8dde4;--paper:#fff;--soft:#f4f6f9;--accent:#007a70;--brand:#01cfba;--blue:#2b5d8a;--gold:#c98a18;--purple:#6d4c9f;--red:#b8322c;--sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.45 var(--sans)}[hidden]{display:none!important}a{color:var(--accent);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select{border:1px solid var(--line);background:white;border-radius:4px;padding:6px 9px}button{cursor:pointer}button:hover{border-color:var(--accent)}button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}h1,h2,h3{font-family:var(--serif);letter-spacing:-.02em;margin:0;font-weight:600}h1{font-size:26px}h2{font-size:20px}h3{font-size:17px}p{margin:6px 0}small,.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.mono,.value{font-variant-numeric:tabular-nums}
+.bbc-bar{background:#0b1e33;color:#fff;min-height:48px;border-bottom:2px solid var(--brand);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.bbc-brand{font-weight:600;display:flex;align-items:center;gap:9px}.bbc-brand svg{width:26px;height:26px}.bbc-bar a{color:#d9e0e7;text-decoration:none;font-size:13px}.bbc-bar nav{display:flex;gap:20px;flex-wrap:wrap}.slash{color:#8392a2;font-weight:400}.bbc-series{font-weight:400;color:#c6d0db}.appbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px;height:51px;border-bottom:1px solid var(--line);background:white;position:sticky;top:0;z-index:4}.wordmark{display:flex;align-items:center;gap:9px;font:600 25px var(--serif)}.wordmark svg{width:32px;height:26px}.tabs{align-self:stretch;display:flex;align-items:stretch;gap:8px}.tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);border-radius:0;font:500 18px var(--serif);padding:0 16px}.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}.ext{justify-self:end;font-size:13px}.ext a{text-decoration:none;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:260px minmax(400px,1fr) 330px;max-width:1800px;margin:auto;min-height:calc(100vh - 101px)}.controls{padding:16px 17px 20px;border-right:1px solid var(--line);align-self:start;position:sticky;top:51px;max-height:calc(100vh - 51px);overflow:auto}.main{padding:16px 20px 28px;min-width:0}.rail{padding:16px 18px 28px;border-left:1px solid var(--line);min-width:0}.fieldset{border-top:1px solid var(--line);padding:11px 0 6px;margin-top:10px}.fieldset h3{margin-bottom:9px}.label{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:7px}.value{font-size:13px;color:var(--accent);font-weight:600}.control select{width:100%;margin-top:4px;font-size:13px}.control{margin-bottom:7px}.control small{display:block;margin:3px 0 0}input[type=range]{appearance:none;width:100%;height:21px;background:transparent;margin:0;cursor:pointer;accent-color:var(--accent)}input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--accent),var(--accent)) 0 / var(--fill,50%) 100% no-repeat,#dfe4ea}input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--accent)}input[type=range]::-moz-range-track{height:4px;background:#dfe4ea}input[type=range]::-moz-range-progress{height:4px;background:var(--accent)}input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--accent);border-radius:50%;background:white}.control input:disabled{opacity:.4}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}.seedrow{display:flex;gap:8px;align-items:center;margin-top:9px}.seedrow input{width:85px;border:1px solid var(--line);padding:5px;border-radius:4px}.intro{display:flex;justify-content:space-between;align-items:start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}.intro p{color:var(--muted);max-width:650px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:12px}.metric{padding:3px 10px;border-left:1px solid var(--line)}.metric:first-child{border:0;padding-left:0}.metric strong{display:block;font:600 24px/1.1 var(--serif);font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}.metric strong.accent{color:var(--accent)}.section{border-bottom:1px solid var(--line);padding:12px 0 15px}.section:first-child{padding-top:0}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.sectionhead p{margin:0}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:5px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}.sq{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:middle}.swatch-line{display:inline-block;width:15px;height:0;border-top:2px dashed var(--accent);margin-right:5px;vertical-align:middle}.plot{width:100%;display:block;overflow:visible}.plot text{font-family:var(--sans);font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}.plot .axis{stroke:#9ba8b6;stroke-width:1}.plot .grid{stroke:#e5e9ef;stroke-width:1}.plot .zero{stroke:#c0cad4;stroke-width:1;stroke-dasharray:4 4}.plot .selected{fill:var(--accent);opacity:.78;cursor:pointer}.plot .excluded{fill:#b6c0ca;opacity:.66;cursor:pointer}.plot .active{stroke:var(--ink);stroke-width:2;opacity:1}.plot circle:focus{stroke:var(--ink);stroke-width:2;opacity:1;outline:0}.funnel{min-height:230px}.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}.split .section{min-width:0}.fit-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.fit-table th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:7px 5px;border-bottom:1px solid var(--line)}.fit-table td{padding:8px 5px;border-bottom:1px solid #e9edf2;vertical-align:middle}.fit-table td:nth-child(n+2),.fit-table th:nth-child(n+2){text-align:right}.method-name{font-weight:500}.fit-table .gen{color:#006f66}.fit-table .true{background:var(--soft)}.footnote{font-size:12px;color:var(--muted);margin-top:7px}.rail .section{padding:14px 0}.rail .section:first-child{padding-top:0}.study-head{border-bottom:1px solid var(--line);padding-bottom:10px}.study-select{display:flex;align-items:center;gap:8px;margin:9px 0 4px}.study-select select{flex:1;min-width:0;max-width:100%}.study-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:8px;font-size:12px}.study-stats div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #e9edf2;padding:4px 0}.study-stats strong{font-variant-numeric:tabular-nums}.statbig{font:600 27px var(--serif);color:var(--accent)}.process{display:grid;grid-template-columns:1fr;gap:3px;font-size:12px;margin-top:8px}.process div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.process span{color:var(--muted)}.process b{font-weight:500;font-variant-numeric:tabular-nums}.bayes-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}.bayes-progress{height:3px;background:var(--line);margin:6px 0 12px}.bayes-progress>div{height:100%;background:var(--accent);width:0}.bayesmetrics{margin-bottom:6px}.bayesmetrics .metric strong{font-size:20px}.study-status{color:var(--accent);font-weight:600}.study-status.excluded{color:#6e7885}.methods{max-width:940px;margin:0 auto;padding:32px 24px 50px}.methods h1{font-size:32px}.methods h2{margin:24px 0 8px}.methods p,.methods li{font-size:15px;line-height:1.6}.methods ul{padding-left:22px}.formula{font-family:ui-monospace,monospace;background:var(--soft);padding:12px 14px;overflow-wrap:anywhere}.footer{padding:14px 24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.chart-description{font-size:12px;color:var(--muted);margin:3px 0 6px}.narrow{display:none}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+@media(max-width:1180px){.workspace{grid-template-columns:240px minmax(360px,1fr) 288px}.main{padding:14px}.rail{padding:14px}.split{gap:12px}.metrics{grid-template-columns:repeat(2,1fr);row-gap:8px}.metric:nth-child(3){border-left:0;padding-left:0}.metric strong{font-size:22px}.fit-table{font-size:12px}}
+@media(max-width:940px){.workspace{grid-template-columns:235px minmax(0,1fr)}.rail{grid-column:2;grid-row:2;border-left:none;border-top:1px solid var(--line);padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.rail .section{min-width:0}.rail .study-head{grid-column:1/-1}.controls{grid-row:1/3}.main{grid-column:2}.bbc-bar nav{gap:12px}}
+@media(max-width:650px){.bbc-bar{padding:8px 12px}.bbc-bar nav{display:none}.appbar{padding:0 12px;grid-template-columns:1fr auto}.ext{display:none}.wordmark{font-size:24px}.tabs button{font-size:16px;padding:0 10px}.workspace{display:block}.controls{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:14px 14px 10px}.controlgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.controls .fieldset{padding:8px 0}.main{padding:16px 13px}.rail{display:block;padding:15px 13px;border-top:1px solid var(--line)}.metrics{margin-top:4px;row-gap:10px}.metric strong{font-size:22px}.split{display:block}.intro{display:block}.intro button{margin-top:8px}.narrow{display:block}.funnel{min-height:0}.main svg.plot text{font-size:14px}.fit-table th{font-size:10.8px}.fit-table td{font-size:11.5px}.study-select select{max-width:none}h1{font-size:24px}.methods{padding:22px 15px}.label{font-size:12px}.value{font-size:12px}}
+
+.funnel-lab{max-width:1390px;margin:0 auto;padding:22px 24px 40px}.fl-intro{max-width:930px;margin-bottom:15px}.fl-controls{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:14px 24px;border-block:1px solid var(--line);padding:14px 0}.fl-controls .control{margin:0}.fl-tools{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:12px 0}.fl-tools .seedrow{margin:0}.fl-plots{display:grid;grid-template-columns:1fr 1fr;gap:22px}.fl-panel{min-width:0;border-top:1px solid var(--line);padding-top:12px}.fl-panel h2{margin-bottom:4px}.fl-panel .small{font-variant-numeric:tabular-nums}.fl-result{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:5px 0;font-size:13px}.fl-result strong{font-variant-numeric:tabular-nums}.fl-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:12px 0;margin:12px 0}.fl-metric{padding:2px 18px;border-left:1px solid var(--line)}.fl-metric:first-child{padding-left:0;border:0}.fl-metric strong{display:block;font:600 24px/1.1 var(--serif);font-variant-numeric:tabular-nums}.fl-metric small{display:block;margin-top:4px}.fl-metric:first-child strong{color:var(--ink)}.fl-note{max-width:950px;font-size:13px;color:var(--muted);margin-top:16px}.fl-size input{width:100%}.fl-controls input[type=range]::-webkit-slider-runnable-track{background:#dfe4ea}.fl-controls input[type=range]::-moz-range-progress{background:#dfe4ea}.fl-legend{margin:8px 0}.fl-legend .swatch-line{border-top-style:solid}
+@media(max-width:780px){.tabs{gap:2px}.tabs button{padding:0 10px;font-size:15px}.funnel-lab{padding:16px 14px}.fl-controls{grid-template-columns:1fr 1fr;gap:10px 18px}.fl-plots{grid-template-columns:1fr;gap:18px}.fl-result{gap:10px}.fl-tools{gap:8px}.fl-metric{padding:2px 10px}.fl-metric strong{font-size:21px}.fl-metric small{font-size:11px}}
+@media(max-width:460px){.tabs button{padding:0 6px;font-size:13px}.wordmark{font-size:20px}.wordmark svg{width:26px}}
+</style>
+</head>
+<body>
+<header class="bbc-bar">
+ <div class="bbc-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 18C-1 9 8 2 15 6c7-7 20 3 12 12-1 6-8 8-12 5-4 5-10 1-8-5Z" fill="none" stroke="#91ded4" stroke-width="1.3"/><path d="M5 15h5l2-4 3 9 3-7 3 3h7" fill="none" stroke="#91ded4" stroke-width="1.3"/></svg>Brain, Body &amp; Cognition <span class="slash">/</span><span class="bbc-series">GenMA Lab</span></div>
+ <nav aria-label="Related projects"><a href="https://brain-body-cognition.github.io/outputs/">outputs</a><a href="https://brain-body-cognition.github.io/phrenic/">phrenic</a><a href="https://brain-body-cognition.github.io/neuroresp/">neuroresp</a><a href="https://github.com/brain-body-cognition">GitHub</a></nav>
+</header>
+<header class="appbar"><div class="wordmark"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M3 25h34M10 25L20 4l10 21M15 16h10" fill="none" stroke="#007a70" stroke-width="2"/><circle cx="20" cy="4" r="2.4" fill="#0b1e33"/><circle cx="10" cy="25" r="2.4" fill="#2b5d8a"/><circle cx="30" cy="25" r="2.4" fill="#c98a18"/></svg>GenMA Lab</div><nav class="tabs" role="tablist" aria-label="Workspaces"><button role="tab" id="labTab" aria-controls="lab" aria-selected="true">Simulate</button><button role="tab" id="funnelTab" aria-controls="funnelLab" aria-selected="false">Publication bias</button><button role="tab" id="modelTab" aria-controls="model" aria-selected="false">Model</button></nav><div class="ext"><a href="https://github.com/brain-body-cognition/genma-lab">Source ↗</a></div></header>
+<main id="lab" class="workspace" role="tabpanel" aria-labelledby="labTab">
+<aside class="controls" aria-label="Simulation parameters">
+ <h2>Simulation parameters</h2>
+ <div class="control" style="margin-top:9px"><label for="preset" class="label">Literature preset</label><select id="preset"><option value="balanced">Paired experiments</option><option value="high">Large paired effect</option><option value="small">Small effect, all studies published</option><option value="heterogeneous">High heterogeneity</option><option value="correlated">Small studies, high correlation</option><option value="null">Null effect</option><option value="bias">Selective publication</option><option value="between">Independent groups</option><option value="mixed">Mixed factorial design</option><option value="custom">Custom settings</option></select></div>
+ <div class="fieldset"><h3>Effect parameters</h3><div class="controlgrid">
+ <div class="control"><label class="label" for="effect">True effect <output class="value" id="effectVal"></output></label><input id="effect" type="range" min="-0.5" max="1.5" step=".025" value=".45"><small>Stable-person SD units</small></div>
+ <div class="control"><label class="label" for="hetero">Between-study SD <output class="value" id="heteroVal"></output></label><input id="hetero" type="range" min="0" max=".65" step=".025" value=".2"></div>
+ </div></div>
+ <div class="fieldset"><h3>Experimental design</h3><div class="control"><label class="label" for="design">Design</label><select id="design"><option value="paired">Paired (two conditions)</option><option value="two_group">Two independent groups</option><option value="one_sample">One-sample contrast</option><option value="within_2x2">Within-participant 2 × 2</option><option value="mixed_2x2">Mixed 2 × 2</option><option value="between_2x2">Between-participant 2 × 2</option></select></div>
+ <div class="control"><label for="scale" class="label">Effect standardisation</label><select id="scale"><option value="outcome">Outcome SD (d_av)</option><option value="contrast">Paired difference SD (d_z)</option></select></div><div class="control"><label for="modifiedBasis" class="label">Modified SE correlation</label><select id="modifiedBasis"><option value="pooled">Pooled across published studies</option><option value="study">Each study’s own correlation</option></select><small id="modifiedBasisNote"></small></div><div class="controlgrid"><div class="control"><label class="label" for="n">Participants per group <output class="value" id="nVal"></output></label><input id="n" type="range" min="8" max="100" step="2" value="28"><small>Average planned sample size</small></div>
+ <div class="control"><label class="label" for="spread">Sample-size variation <output class="value" id="spreadVal"></output></label><input id="spread" type="range" min="0" max="95" step="5" value="40"><small>Range around planned size</small></div><div class="control"><label class="label" for="rho">Stable correlation <output class="value" id="rhoVal"></output></label><input id="rho" type="range" min="0" max=".95" step=".025" value=".65"><small id="rhoNote">Across repeated conditions</small></div>
+ <div class="control"><label class="label" for="trials">Trials per condition <output class="value" id="trialsVal"></output></label><input id="trials" type="range" min="1" max="100" step="1" value="20"></div>
+ <div class="control"><label class="label" for="noise">Single-trial noise SD <output class="value" id="noiseVal"></output></label><input id="noise" type="range" min="0" max="4" step=".1" value="1.5"><small>Independent trial error</small></div></div>
+ </div>
+ <div class="fieldset"><h3>Literature &amp; reporting</h3><div class="controlgrid">
+ <div class="control"><label class="label" for="studies">Studies attempted <output class="value" id="studiesVal"></output></label><input id="studies" type="range" min="15" max="150" step="5" value="60"></div>
+ <div class="control"><label class="label" for="retain">Publish nonsignificant studies <output class="value" id="retainVal"></output></label><input id="retain" type="range" min="0" max="1" step=".05" value=".35"><small>Significant tests always published</small></div></div>
+ <div class="control"><label for="sided" class="label">Selection rule</label><select id="sided"><option value="two">Two-sided p &lt; .05</option><option value="one">Positive one-sided p &lt; .05</option><option value="one025">Positive one-sided p &lt; .025</option></select></div>
+ <label class="pill"><input id="reveal" type="checkbox" checked> Reveal unpublished studies</label>
+ <div class="seedrow"><label for="seed">Seed</label><input id="seed" type="number" min="1" max="2147483647" value="1203"><button id="resample" type="button">Resample</button></div>
+ <div class="btnrow"><button id="reset" type="button">Reset</button><button id="download" type="button">Export CSV</button></div>
+ </div>
+ <p class="small">The seed fixes the random draws. Select Resample to change it.</p>
+</aside>
+<section class="main">
+ <div class="intro"><div><h1>Simulated literature</h1><p>Simulate experiments and examine how sample size, covariance and publication bias affect meta-analysis.</p></div></div>
+ <div class="metrics" aria-live="polite">
+ <div class="metric"><strong id="mTrue" class="accent">—</strong><span>True standardised effect</span></div>
+ <div class="metric"><strong id="mK">—</strong><span>Contrast-to-outcome SD ratio κ</span></div>
+ <div class="metric"><strong id="mPublished">—</strong><span>Published / attempted</span></div>
+ <div class="metric"><strong id="mPower">—</strong><span>Power at selected sample size</span></div></div>
+ <section class="section"><div class="sectionhead"><h2>Funnel plot</h2><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label class="pill"><input type="checkbox" id="contour"> Contours</label><select id="funnelMode" aria-label="Funnel plot axes"><option value="actual">Actual t tests (population SE)</option><option value="conventional">Conventional SE</option><option value="modified">Modified SE</option><option value="both">Compare SEs</option><option value="precision">Conventional precision (1/SE)</option><option value="modprecision">Modified precision (1/SE)</option><option value="invN">1/√n effective</option><option value="sampleN">Total sample size N</option></select></div></div><div class="legend" id="funnelLegend"><span><i class="dot" style="background:#007a70"></i>Published</span><span ><i class="dot" style="background:#b6c0ca"></i>Unpublished</span><span><i class="swatch-line"></i>Actual t-test threshold</span><span><i class="swatch-line" style="border-color:#c98a18"></i>True effect</span></div><svg id="funnel" class="plot funnel" viewBox="0 0 630 330" role="img" aria-label="Funnel plot of study tests"></svg><p class="chart-description" id="funnelDescription">Test-aligned estimate, κt/√nₑff, against population-κ precision, κ/√nₑff. The shaded region contains nonsignificant tests. Both use population κ; the t threshold therefore matches the test.</p></section>
+ <section class="section" id="bayesian"><div class="sectionhead"><h2>Bayesian model averaging</h2><div class="btnrow" style="margin:0"><button id="runBayes" type="button">Fit ensemble</button><button id="cancelBayes" type="button" hidden>Cancel</button></div></div>
+ <p class="chart-description">Model averaging across effect/no-effect, fixed/random effects and four publication-bias families. The Bayesian fit estimates the selection weight.</p>
+ <div class="bayes-controls"><label class="pill"><input type="checkbox" id="autoBayes" checked> Refit on changes</label><label class="pill"><input type="checkbox" id="fineBayes"> Finer integration grid</label><span id="bayesStatus" class="small" aria-live="polite">Ready to fit.</span></div>
+ <div id="bayesProgress" class="bayes-progress" hidden><div id="bayesProgressBar"></div></div>
+ <div id="bayesResults" hidden>
+
+ <div class="sectionhead"><h3>Posterior effect distribution</h3><span class="small">Mean [95% CrI]</span></div>
+ <div class="legend" id="bSeries"><label class="pill"><input type="checkbox" id="showGen" checked><i class="swatch-line" style="border-color:#007a70;border-top-style:solid"></i>GenMA <span id="summaryGen" class="small mono"></span></label><label class="pill"><input type="checkbox" id="showNormal" checked><i class="swatch-line" style="border-color:#2b5d8a"></i>Conventional SE <span id="summaryNormal" class="small mono"></span></label><label class="pill"><input type="checkbox" id="showModified" checked><i class="swatch-line" style="border-color:#6d4c9f;border-top-style:dotted"></i>Modified SE <span id="summaryModified" class="small mono"></span></label><label class="pill"><input type="checkbox" id="showFamilies"> GenMA model densities</label></div>
+ <svg id="posterior" class="plot" viewBox="0 0 630 260" role="img" aria-label="Bayesian posterior mixtures"></svg><div class="legend" id="bLegend"></div><p class="chart-description" id="bHeterogeneity"></p>
+
+ <svg id="nullmass" class="plot" viewBox="0 0 630 82" role="img" aria-label="Exact zero-effect posterior probabilities"></svg>
+ <h3>Publication-bias model probabilities</h3><svg id="modelweights" class="plot" viewBox="0 0 630 240" role="img" aria-label="Posterior probabilities by model family and method"></svg>
+ </div>
+ <p class="footnote">All three ensembles share 16 models and priors. Modified SE changes the PET/PEESE predictor using the selected correlation basis; GenMA uses the t likelihood, t-selection thresholds and population κ. The density excludes the point mass at zero.</p></section>
+ <section class="section"><div class="sectionhead"><h2>Meta-analytic estimates</h2><span id="fitStatus" class="small" aria-live="polite"></span></div>
+ <svg id="estimates" class="plot" viewBox="0 0 630 198" role="img" aria-label="Comparison of meta-analytic effect estimates"></svg>
+
+ <p class="footnote"><span id="fitTruth"></span> Intervals are 95% profile-likelihood confidence intervals; τ is the between-study SD. Selection fits use the specified publication probability.</p></section>
+ <div class="split"><section class="section"><h2>Distribution of effects</h2><div class="legend"><span><i class="sq" style="background:#b6c0ca"></i>All attempted</span><span><i class="sq" style="background:#007a70"></i>Published</span></div><svg id="hist" class="plot" viewBox="0 0 320 195" role="img" aria-label="Histogram of standardised effect estimates"></svg><p class="chart-description">Cohen d on the selected scale. Grey bars show all attempted studies when revealed.</p></section><section class="section"><h2>Publication counts</h2><svg id="selection" class="plot" viewBox="0 0 320 212" role="img" aria-label="Selection counts of significant and nonsignificant studies"></svg><p class="chart-description">Number of published and attempted studies.</p></section></div>
+</section>
+<aside class="rail">
+ <section class="study-head"><h2>Study-level results</h2><div class="study-select"><label for="study">Study</label><select id="study"></select></div><div id="studyState" class="study-status">—</div><svg id="participants" class="plot" viewBox="0 0 295 248" role="img" aria-label="Participant cell means, paired lines when repeated"></svg><div class="study-stats" id="studyStats"></div><p class="chart-description">Participant condition means; connected points belong to the same person. Means include independent trial averaging noise.</p></section>
+ <section class="section"><div class="sectionhead"><h2>Power &amp; design</h2><span id="powerBig" class="statbig">—</span></div><svg id="power" class="plot" viewBox="0 0 295 215" role="img" aria-label="Power by total participant count"></svg><div class="legend" id="powerLegend"></div><p class="chart-description">Noncentral-t power at the true mean effect; current design (teal) versus independent groups or paired alternative (blue) at equal total N.</p></section>
+ <section class="section"><h2>Measurement process</h2><div id="process" class="process"></div><p class="chart-description">Trial averaging reduces measurement variance and changes contrast precision.</p></section>
+</aside>
+</main>
+<section id="funnelLab" class="funnel-lab" role="tabpanel" aria-labelledby="funnelTab" hidden>
+ <div class="fl-intro"><h1>Publication bias in within-participant designs</h1><p>For paired differences, the conventional standard error increases with the observed effect. This can tilt a funnel plot even when every study is published. Compare the two standard errors using the same simulated studies.</p></div>
+ <div class="fl-controls">
+  <div class="control"><label class="label" for="flEffect">True mean effect (d_z) <output id="flEffectVal" class="value"></output></label><input id="flEffect" type="range" min="0" max="1.5" step=".05" value=".8"></div>
+  <div class="control"><label class="label" for="flTau">Between-study SD (τ) <output id="flTauVal" class="value"></output></label><input id="flTau" type="range" min="0" max="1.3" step=".05" value=".3"></div><div class="control"><label class="label" for="flMin">Smallest sample <output id="flMinVal" class="value"></output></label><input id="flMin" type="range" min="5" max="80" step="1" value="10"></div>
+  <div class="control"><label class="label" for="flMax">Largest sample <output id="flMaxVal" class="value"></output></label><input id="flMax" type="range" min="5" max="120" step="1" value="40"></div>
+  <div class="control"><label class="label" for="flRetain">Publish nonsignificant studies <output id="flRetainVal" class="value"></output></label><input id="flRetain" type="range" min="0" max="1" step=".05" value="1"></div>
+ </div>
+ <div class="fl-tools"><button id="flAll" type="button">All studies published</button><button id="flSelective" type="button">Selective publication</button><label class="pill"><input id="flReveal" type="checkbox"> Show unpublished studies</label><div class="seedrow"><label for="flSeed">Seed</label><input id="flSeed" type="number" min="1" max="2147483647" value="1203"><button id="flResample" type="button">Resample</button></div></div>
+ <div class="fl-tools"><label for="flAxis">Vertical axis</label><select id="flAxis"><option value="se">Standard error</option><option value="precision">Precision (1/SE)</option><option value="invN">1/√n</option><option value="n">Sample size n</option></select><label class="pill"><input id="flContours" type="checkbox"> Contours</label><label class="pill"><input id="flPet" type="checkbox" checked> PET</label><label class="pill"><input id="flPeese" type="checkbox" checked> PEESE</label><label class="pill"><input id="flGeometry" type="checkbox" checked> Sample-size curves</label></div>
+ <div class="fl-summary" aria-live="polite"><div class="fl-metric"><strong id="flCount">—</strong><small>Studies published</small></div><div class="fl-metric"><strong id="flTruth">—</strong><small>True mean effect</small></div><div class="fl-metric"><strong id="flTauSummary">—</strong><small>Between-study SD</small></div></div>
+ <div class="fl-plots">
+  <section class="fl-panel"><h2>Conventional SE</h2><p class="small">√[(1 + d_z²/2)/n]</p><svg id="flConventional" class="plot" viewBox="0 0 540 350" role="img" aria-label="Conventional SE funnel plot with PET and PEESE regressions"></svg><div class="fl-result" id="flConventionalResult"></div></section>
+  <section class="fl-panel"><h2>Modified SE</h2><p class="small">1/√n</p><svg id="flModified" class="plot" viewBox="0 0 540 350" role="img" aria-label="Modified SE funnel plot with PET and PEESE regressions"></svg><div class="fl-result" id="flModifiedResult"></div></section>
+ </div>
+ <div class="legend fl-legend"><span><i class="dot" style="background:#2b5d8a"></i>Published studies</span><span id="flUnpublishedLegend" hidden>Open circles: unpublished studies</span><span><i class="swatch-line" style="border-color:#c98a18;border-top-style:dashed"></i>True mean</span><span><i class="swatch-line" style="border-color:#007a70"></i>PET</span><span><i class="swatch-line" style="border-color:#6d4c9f;border-top-style:dashed"></i>PEESE</span></div>
+ <div class="legend" id="flContourLegend" hidden></div><p class="chart-description" id="flAxisNote"></p><p class="fl-note">Each literature contains 120 attempted paired experiments, with normally distributed differences and one-sided significance selection at p &lt; .05. PET regresses d_z on SE; PEESE uses SE². Both are weighted by 1/SE², using the standard error shown in that panel. The intercept at SE = 0 is the adjusted effect. Sample-size curves show the standard error at fixed n.</p>
+</section>
+<section id="model" class="methods" role="tabpanel" aria-labelledby="modelTab" hidden>
+<h1>The generative model</h1><p>GenMA models the sampling distribution of test statistics. Here the population contrast ratios (κ) are known.</p>
+<h2>1. Participant measurements</h2><p>Stable condition means are normally distributed with unit variance and a common within-person correlation ρ. Independent trial errors have standard deviation σᵉ. Averaging m trials adds σᵉ²/m to the diagonal of the covariance matrix; off-diagonal covariance is unchanged. The true mean contrast is specified in stable-person SD units. The outcome reference SD and contrast ratio depend on design and trial averaging.</p><div class="formula">σref = √(1 + σᵉ²/m)<br>δ = raw effect / σref<br>κ = σcontrast / σref<br>nₑff = 1 / Σg(1/ng)</div><p>Repeated 2 × 2 experiments use the unit interaction contrast (+1, −1, −1, +1), with a compound-symmetric covariance. Every independent group has the same sample size within a study. The true mean and heterogeneity are rescaled by the selected reference SD.</p>
+<h2>2. Standardisation and precision</h2><p>Outcome-scale Cohen d divides the mean contrast by the RMS within-condition SD. For paired experiments the difference-score scale d_z divides the mean difference by the SD of the differences. The large paired-effect preset uses this scale and the conventional and modified SE formulas below.</p><div class="formula">Paired d_z = t/√n<br>Conventional SE² = (1 + d_z²/2)/n<br>Modified SE² = 1/n</div><p>For the outcome SD scale, approximate sampling variance includes uncertainty in the RMS reference SD. With equal-size groups, error df, sample contrast ratio κ̂ and pooled within-group sample covariance matrices S_g, the reference-variance factor B is the average of tr(S_g²)/[s² × s_ref⁴] over groups, where each group has s repeated conditions. For a single condition per group it is one.</p><div class="formula">Conventional SE² ≈ κ̂²/nₑff + d_av² B/(2df)<br>Modified SE² = κ(r̄)²/nₑff</div><p>The modified precision uses a sample-size-weighted correlation across published studies; the optional study-specific version uses each study’s sample correlation. GenMA’s test likelihood and actual-test funnel use the known population contrast ratio. All models compare effects on the selected standardisation scale.</p><h2>3. The sampling law</h2><p>Each study draws a true effect from a normal distribution. With population κ known and Gaussian participant outcomes under equal contrast variances, the marginal test statistic integrates random effect heterogeneity and the sampling distribution of the contrast error SD.</p><div class="formula">T = Z/S<br>Z ~ N(√nₑff μ/κ, 1 + nₑff τ²/κ²)<br>df × S² ~ χ²(df)</div><p>Power and likelihood use numerical quadrature over the chi-square denominator. The simulation itself draws participants and computes their sample means, pooled error SD, reference SD and actual t. The trial-noise component is aggregated analytically (a condition mean of m independent normal errors is normal with variance σᵉ²/m).</p>
+<h2>4. Publication</h2><p>Studies below the chosen significance threshold are published. Each nonsignificant study has publication probability r. The simulation fixes the number of attempted studies. The selected GenMA likelihood conditions on publication:</p><div class="formula">p(t | published) = p(t) w(t) / E[w(T)]</div><p>The expected retention uses the actual t-test boundaries, integrated over every potential test. Maximum-likelihood selection fits use the specified value of r.</p>
+<h2>5. Estimators compared</h2><ul><li><strong>Normal ML:</strong> normal random-effects maximum likelihood for Cohen d, conditional on its conventional estimated sampling variance.</li><li><strong>Normal / selection:</strong> normal selected likelihood using the conventional estimated SE and a z cutoff on the outcome scale; the observed category is derived from that z rule. The estimated SE depends on the observed effect. The z threshold can classify significance differently from the simulated t test.</li><li><strong>GenMA ML:</strong> unselected integrated t likelihood, conditional on population contrast ratio.</li><li><strong>GenMA / selection:</strong> the same integrated t likelihood weighted and normalised by the actual selection rule.</li></ul><p>All fits estimate the population mean μ on the selected scale and heterogeneity τ by maximum likelihood, with τ ≥ 0. The 95% confidence intervals use approximate profile likelihood ratios.</p>
+<h2>6. Bayesian model averaging</h2><p>The ensemble crosses four bias families with an exact zero versus continuous effect, and zero versus positive heterogeneity. Its family prior probabilities are 0.50 (no adjustment), 0.25 (selection), 0.125 each (PET and PEESE), and the two effect and heterogeneity states each have prior probability 0.5. The continuous effect prior is normal with SD √(1/2), heterogeneity is half-normal with SD √(1/8), and PET and PEESE slopes have half-Cauchy priors with scales 1 and 5, respectively. The selection likelihood estimates the relative nonsignificant publication weight with a uniform prior. PET and PEESE shift μ by the SE and its square, respectively. The conventional SE depends on the observed effect and sample contrast ratio. The modified SE is κ(r̄)/√nₑff, using a single pooled correlation across the literature; for paired d_z, κ=1. This removes the effect-dependent term from the regression predictor (Pustejovsky &amp; Rodgers, 2019).</p><p>The likelihood integrates the same test sampling law at known population κ. Deterministic numerical integration over the priors yields approximate marginal likelihoods and posterior weights; compare the finer-grid option when the posterior is very narrow. Both normal ensembles use conventional SEs in the sampling likelihood and z-selection thresholds. The modified-SE ensemble uses the design-based predictor only in PET and PEESE, as in the modified-SE method. GenMA uses the test-statistic likelihood and the design-based predictor evaluated at known population κ. For paired d_z, both modified predictors equal 1/√n. The ensemble uses one selection threshold matching the chosen test rule and known population κ.</p><h2>Further reading</h2><p><a href="https://doi.org/10.1002/jrsm.1332">Pustejovsky &amp; Rodgers (2019)</a>.</p>
+</section>
+<footer class="footer">GenMA · Generative Meta-Analysis · Brain, Body &amp; Cognition. <a href="https://github.com/brain-body-cognition/genma-lab">Source</a>.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), clamp=(x,l,u)=>Math.max(l,Math.min(u,x)), sum=a=>a.reduce((s,x)=>s+x,0), avg=a=>sum(a)/a.length, variance=a=>{let m=avg(a);return sum(a.map(x=>(x-m)**2))/(a.length-1)}, fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"—", pct=x=>Number.isFinite(x)?Math.round(100*x)+"%":"—";
+const COLORS={ink:"#0b1e33",accent:"#007a70",muted:"#586577",gold:"#c98a18",blue:"#2b5d8a",purple:"#6d4c9f",grey:"#b6c0ca"};
+const D={one_sample:{groups:[[0]],w:[1],labels:["A"],brief:"One sample"},two_group:{groups:[[0],[1]],w:[-1,1],labels:["A","B"],brief:"Independent groups"},paired:{groups:[[0,1]],w:[-1,1],labels:["A","B"],brief:"Paired"},between_2x2:{groups:[[0],[1],[2],[3]],w:[1,-1,-1,1],labels:["A₁B₁","A₁B₂","A₂B₁","A₂B₂"],brief:"Between 2 × 2"},mixed_2x2:{groups:[[0,1],[2,3]],w:[1,-1,-1,1],labels:["A₁B₁","A₁B₂","A₂B₁","A₂B₂"],brief:"Mixed 2 × 2"},within_2x2:{groups:[[0,1,2,3]],w:[1,-1,-1,1],labels:["A₁B₁","A₁B₂","A₂B₁","A₂B₂"],brief:"Within 2 × 2"}};
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
+function normal(r){return Math.sqrt(-2*Math.log(Math.max(1e-15,r())))*Math.cos(2*Math.PI*r())}
+function lgamma(z){const p=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];if(z<.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-lgamma(1-z);z--;let x=.9999999999998099;for(let i=0;i<p.length;i++)x+=p[i]/(z+i+1);let t=z+p.length-.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x)}
+function erfc(x){const z=Math.abs(x)/Math.sqrt(2), t=1/(1+.3275911*z), v=((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);return x>=0?v:2-v}
+function cdf(z){return clamp(.5*erfc(-z),0,1)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=180;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;let delta=d*c;h*=delta;if(Math.abs(delta-1)<3e-13)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;let bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log1p(-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function tcdf(t,df){let v=.5*ibeta(df/(df+t*t),df/2,.5);return t<0?v:1-v}
+const normalCut=sided=>sided==="one"?1.64485362695:1.95996398454;
+const ccache=new Map();function critical(df,sided){let key=df+"|"+sided;if(ccache.has(key))return ccache.get(key);let lo=0,hi=20,p=sided==="two"||sided==="one025"?.975:.95;for(let i=0;i<48;i++){let mid=(lo+hi)/2;if(tcdf(mid,df)<p)lo=mid;else hi=mid}let x=(lo+hi)/2;ccache.set(key,x);return x}
+function legendre(N){let a=[];for(let i=0;i<Math.ceil(N/2);i++){let z=Math.cos(Math.PI*(i+.75)/(N+.5)),pp=0;for(let it=0;it<20;it++){let p=1,q=0;for(let j=1;j<=N;j++){let r=q;q=p;p=((2*j-1)*z*q-(j-1)*r)/j}pp=N*(z*p-q)/(z*z-1);let dz=p/pp;z-=dz;if(Math.abs(dz)<1e-15)break}let w=2/((1-z*z)*pp*pp);a.push([-z,w]);if(i!==N-1-i)a.push([z,w])}return a.sort((l,r)=>l[0]-r[0])}
+const GL=legendre(48),quads=new Map();function quad(df){if(quads.has(df))return quads.get(df); // log S, truncate negligible chi-square tails, then normalise quadrature weights.
+ let lo=-Math.max(.42,10/Math.sqrt(2*df)+9/df),hi=Math.max(.32,7/Math.sqrt(2*df)), rows=GL.map(([x,w])=>{let y=(hi+lo)/2+(hi-lo)*x/2;return {s:Math.exp(y),w:w*Math.exp(df*y-.5*df*Math.exp(2*y)+.5*df)}});let sw=sum(rows.map(x=>x.w));for(let r of rows)r.w/=sw;quads.set(df,rows);return rows}
+// Conditional chi-square integration centered on the log-scale density mode.
+const GLMODE=legendre(36),tConstCache=new Map();
+function scaleLogConstant(df){if(!tConstCache.has(df))tConstCache.set(df,Math.log(2)+.5*df*Math.log(.5*df)-lgamma(.5*df));return tConstCache.get(df)}
+function centralTLogPDF(t,df,sd){let z=t/sd;return lgamma((df+1)/2)-lgamma(df/2)-.5*Math.log(df*Math.PI)-Math.log(sd)-.5*(df+1)*Math.log1p(z*z/df)}
+function conditionalMode(t,df,m,sd){
+ let D=df+1,A=df+(t/sd)**2,B=(t/sd)*(m/sd),disc=Math.hypot(B,2*Math.sqrt(A*D));
+ let sm=B>=0?(B+disc)/(2*A):2*D/(disc-B),P=A*sm*sm,curv=D+P,u=Math.log(sm);
+ return {D,sm,P,curv,u};
+}
+function modeDrop(D,P,d){let e=Math.expm1(d);return D*(e-d)+.5*P*e*e}
+function adaptiveTLogPDF(t,df,m,sd,md){
+ let {D,sm,P,curv,u}=md||conditionalMode(t,df,m,sd),L=45,near=Math.sqrt(2*Math.E*L/curv),left=near<1?near:L/D+1,right=Math.sqrt(2*L/curv),lo=0,hi=left;
+ for(let i=0;i<18;i++){let mid=(lo+hi)*.5;if(modeDrop(D,P,-mid)<L)lo=mid;else hi=mid}left=hi;
+ let z=(t*sm-m)/sd,peak=scaleLogConstant(df)+D*u-.5*df*sm*sm-.5*z*z-Math.log(sd)-.5*Math.log(2*Math.PI),a=left*.5,b=right*.5,tot=0;
+ for(let [x,w] of GLMODE){tot+=w*(a*Math.exp(-modeDrop(D,P,-a+a*x))+b*Math.exp(-modeDrop(D,P,b+b*x)))}
+ return peak+Math.log(tot)
+}
+function knownTLogPDF(t,df,m,sd,q){
+ if(m===0)return centralTLogPDF(t,df,sd);
+ let md=conditionalMode(t,df,m,sd),lo=-Math.max(.42,10/Math.sqrt(2*df)+9/df),hi=Math.max(.32,7/Math.sqrt(2*df));
+ // The fast quadrature is accepted only if its interval contains the conditional mode, both tails are negligible and the local peak is resolved.
+ if(q&&md.u>lo&&md.u<hi&&modeDrop(md.D,md.P,lo-md.u)>29&&modeDrop(md.D,md.P,hi-md.u)>29&&Math.sqrt(md.curv)*(hi-lo)<23){
+   let tot=0;for(let {s,w} of q){let z=(t*s-m)/sd;tot+=w*s*Math.exp(-.5*z*z)}if(tot>1e-280)return Math.log(tot)-Math.log(sd*Math.sqrt(2*Math.PI))
+ }
+ return adaptiveTLogPDF(t,df,m,sd,md);
+}
+function logPhi(x){
+ if(x<-3){let a=-x,tail=0;for(let k=48;k>=1;k--)tail=k/(a+tail);return -.5*a*a-.5*Math.log(2*Math.PI)-Math.log(a+tail)}
+ let p=cdf(x);return Math.log(Math.max(Number.MIN_VALUE,p));
+}
+function logUpperTail(cut,df,m,sd,q){
+ let v=0;for(let {s,w} of q)v+=w*cdf((m-cut*s)/sd);
+ if(v>1e-7)return Math.log(v);
+ // For a rare upper tail, center the scale quadrature on the acceptance integrand's mode.
+ function h(u){let s=Math.exp(u);return scaleLogConstant(df)+df*u-.5*df*s*s+logPhi((m-cut*s)/sd)}
+ function deriv(s){let z=(m-cut*s)/sd,ratio=Math.exp(-.5*z*z-.5*Math.log(2*Math.PI)-logPhi(z));return df-df*s*s-(cut*s/sd)*ratio}
+ let a=0,b=1;for(let i=0;i<52;i++){let c=(a+b)/2;if(deriv(c)>0)a=c;else b=c}
+ let um=Math.log(Math.max(1e-15,(a+b)/2)),peak=h(um),left=.5,right=.5;
+ while(h(um-left)>peak-45&&left<100)left*=2;
+ while(h(um+right)>peak-45&&right<100)right*=2;
+ let lh=left/2,rh=right/2,tot=0;
+ for(let [x,w] of GLMODE)tot+=w*(lh*Math.exp(h(um-lh+lh*x)-peak)+rh*Math.exp(h(um+rh+rh*x)-peak));
+ return Math.min(0,peak+Math.log(tot))
+}
+function logSignificance(cut,df,m,sd,q,two){
+ let a=logUpperTail(cut,df,m,sd,q);if(!two)return a;let b=logUpperTail(cut,df,-m,sd,q),v=Math.max(a,b);return Math.min(0,v+Math.log1p(Math.exp(Math.min(a,b)-v)))
+}
+function params(p,design=p.design,n=p.n){let d=D[design],m=p.trials,v=1+p.noise**2/m,ref=Math.sqrt(v),groups=d.groups,ng=groups.length,ne=n/ng,df=ng*(n-1);let c=groups[0],w=c.map(i=>d.w[i]),err=(v-p.rho)*sum(w.map(x=>x*x))+p.rho*sum(w)**2,physicalK=Math.sqrt(err/v),contrast=p.scale==="contrast"&&design==="paired",scaleRef=contrast?ref*physicalK:ref,k=contrast?1:physicalK;return {d,v,ref,scaleRef,physicalK,contrast,groups,ng,ne,df,k,delta:p.effect/scaleRef,tau:p.hetero/scaleRef,total:n*ng,n}}
+function makeStudy(p,i){let r=rng((p.seed+Math.imul(i+1,0x9e3779b9))>>>0),n=Math.max(5,Math.round(p.n*(1-(p.spread??40)/100+2*(p.spread??40)/100*r()))),par=params(p,p.design,n),{d,v,ref,groups,ng,ne,df,k}=par;let raw=p.effect+p.hetero*normal(r),means=d.w.map(w=>w*raw/sum(d.w.map(w=>w*w))),noise=p.noise/Math.sqrt(p.trials),cells=means.map(()=>[]),contrasts=[],errorNS=0,refNS=0;
+ for(let group of groups){let cs=[];for(let j=0;j<n;j++){let u=normal(r),row=group.map(c=>means[c]+Math.sqrt(p.rho)*u+Math.sqrt(1-p.rho)*normal(r)+noise*normal(r));for(let a=0;a<group.length;a++)cells[group[a]].push(row[a]);cs.push(sum(row.map((x,j)=>x*d.w[group[j]])))}contrasts.push(avg(cs));errorNS+=(n-1)*variance(cs);refNS+=(n-1)*avg(group.map(c=>variance(cells[c])))}
+ let sErr=Math.sqrt(errorNS/df),sRef=Math.sqrt(refNS/df),mean=sum(contrasts),t=mean*Math.sqrt(ne)/sErr,physicalKhat=sErr/sRef,khat=par.contrast?1:physicalKhat,g=mean/(par.contrast?sErr:sRef);
+ // Pooled within-group sample covariance geometry, delta-method reference SD variance.
+ // For a common covariance, Var(sRef²)/sigmaRef⁴ = 2B/df.
+ let nc=groups[0].length,B=1,rhat=0;
+ if(nc>1){let tr2=0,cs=0,cnt=0;for(let group of groups){for(let a of group)for(let b of group){let ma=avg(cells[a]),mb=avg(cells[b]),cov=sum(cells[a].map((x,j)=>(x-ma)*(cells[b][j]-mb)))/(n-1);tr2+=cov*cov;if(a!==b){cs+=cov/Math.sqrt(variance(cells[a])*variance(cells[b]));cnt++}}} B=tr2/(ng*nc*nc*sRef**4);rhat=clamp(cs/cnt,-1/(nc-1),.999999)}
+ let ownK=par.contrast?1:correlationK(d,rhat),ownModifiedSE=ownK/Math.sqrt(ne),modifiedSE=ownModifiedSE,se=Math.sqrt(khat*khat/ne+g*g*(par.contrast?1/(2*n):B/(2*df))),crit=critical(df,p.sided),sig=p.sided==="two"?Math.abs(t)>=crit:t>=crit,pval=p.sided==="two"?2*(1-tcdf(Math.abs(t),df)):1-tcdf(t,df);
+ return {i,n,ne,df,total:n*ng,k,khat,cells,means,raw,delta:raw/par.scaleRef,t,g,se,modifiedSE,ownModifiedSE,rhat,B,physicalKhat,designSE:k/Math.sqrt(ne),x:k*t/Math.sqrt(ne),crit,sig,pval,pub:sig||r()<p.retain,q:quad(df),sErr,sRef};
+}
+function correlationK(design,r){let w=design.groups[0].map(i=>design.w[i]);return Math.sqrt(Math.max(1e-12,(1-r)*sum(w.map(v=>v*v))+r*sum(w)**2))}
+function applyModifiedPrecision(st,p){
+ let par=params(p),source=st.filter(a=>a.pub);
+ if(!source.length)source=st;let rw=sum(source.map(a=>a.n*a.rhat))/Math.max(1,sum(source.map(a=>a.n))),k=par.contrast?1:correlationK(par.d,rw);
+ for(let a of st)a.modifiedSE=p.modifiedBasis==="study"?a.ownModifiedSE:k/Math.sqrt(a.ne);
+ return {r:rw,k,study:p.modifiedBasis==="study",available:st.some(a=>a.pub)};
+}
+function powerAt(mu,k,ne,df,sided){let m=Math.sqrt(ne)*mu/k,crit=critical(df,sided);return clamp(sum(quad(df).map(({s,w})=>w*(cdf(m-crit*s)+(sided==="two"?cdf(-m-crit*s):0)))),0,1)}
+function likelihood(st,mu,tau,kind,p){let total=0;for(let a of st){if(kind==="normal"||kind==="nselect"){let sd=Math.sqrt(a.se*a.se+tau*tau),z=(a.g-mu)/sd,base=-Math.log(sd)-.5*z*z-.5*Math.log(2*Math.PI);if(kind==="nselect"){let cut=normalCut(p.sided)*a.se,ps=cdf((mu-cut)/sd)+(p.sided==="two"?cdf((-mu-cut)/sd):0),sign=p.sided==="two"?Math.abs(a.g)>=cut:a.g>=cut;let denom=p.retain+(1-p.retain)*ps,weight=sign?1:p.retain;
+ // For zero retention the normal proxy may misclassify an actual retained t-test. No valid fit in that case.
+ if(weight===0)return -Infinity;base+=Math.log(weight)-Math.log(Math.max(1e-15,denom))}total+=base;
+ }else{let m=Math.sqrt(a.ne)*mu/a.k,sd=Math.sqrt(1+a.ne*tau*tau/(a.k*a.k));total+=knownTLogPDF(a.t,a.df,m,sd,a.q);if(kind==="gselect"){let weight=a.sig?1:p.retain;if(weight===0)return -Infinity;
+ let lp=logSignificance(a.crit,a.df,m,sd,a.q,p.sided==="two"),den=p.retain===0?lp:p.retain===1?0:Math.log(p.retain+(1-p.retain)*Math.exp(lp));total+=Math.log(weight)-den}}}return total}
+function golden(f,l,h,iterations=22){const r=.61803398875;let x1=h-(h-l)*r,x2=l+(h-l)*r,y1=f(x1),y2=f(x2);for(let j=0;j<iterations;j++){if(y1>y2){h=x2;x2=x1;y2=y1;x1=h-(h-l)*r;y1=f(x1)}else{l=x1;x1=x2;y1=y2;x2=l+(h-l)*r;y2=f(x2)}}let x=y1>y2?x1:x2,y=Math.max(y1,y2);return {x,y}}
+function fit(st,kind,p){if(st.length<3)return null;if(kind==="nselect"&&p.retain===0&&st.some(a=>p.sided==="two"?Math.abs(a.g)<1.95996398454*a.se:a.g<normalCut(p.sided)*a.se))return null;
+ let init=avg(st.map(a=>a.g)),spread=Math.sqrt(Math.max(.001,variance(st.map(a=>a.g)))),range=Math.max(2,spread*4,Math.abs(init)*1.5),bounds=[Math.min(-1.8,init-range),Math.max(1.8,init+range)],maxTau=Math.max(2,spread*3);
+ // Two-dimensional direct simplex with explicit boundaries. Profile tau for final intervals.
+ let f=(mu,tau)=>likelihood(st,mu,clamp(tau,0,maxTau),kind,p);
+ let simplex=[[init,Math.min(maxTau,spread*.65)],[init+.18,Math.min(maxTau,spread*.65)],[init,Math.min(maxTau,spread*.65+.18)]].map(([m,t])=>[m,t,f(m,t)]);
+ for(let i=0;i<65;i++){simplex.sort((a,b)=>b[2]-a[2]);let [a,b,c]=simplex;if(Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1])<.00008)break;let cm=(a[0]+b[0])/2,ct=(a[1]+b[1])/2;const mk=(m,t)=>{m=clamp(m,...bounds);t=clamp(t,0,maxTau);return[m,t,f(m,t)]};let re=mk(2*cm-c[0],2*ct-c[1]);if(re[2]>a[2]){let e=mk(3*cm-2*c[0],3*ct-2*c[1]);simplex[2]=e[2]>re[2]?e:re}else if(re[2]>b[2])simplex[2]=re;else{let co=mk((cm+c[0])/2,(ct+c[1])/2);if(co[2]>c[2])simplex[2]=co;else{simplex[1]=mk((a[0]+b[0])/2,(a[1]+b[1])/2);simplex[2]=mk((a[0]+c[0])/2,(a[1]+c[1])/2)}}}
+ simplex.sort((a,b)=>b[2]-a[2]);let [mu,tau,ll]=simplex[0];let edge=golden(m=>f(m,0),...bounds,25);if(edge.y>ll){mu=edge.x;tau=0;ll=edge.y}if(!Number.isFinite(ll))return null;
+ // Profile over heterogeneity, evaluating both the boundary and an interior optimum.
+ const profile=m=>{let r=golden(t=>f(m,t),0,maxTau,17);return Math.max(r.y,f(m,0))},target=ll-1.920729;
+ let interval=[];for(let dir of [-1,1]){let a=mu,b=dir<0?bounds[0]:bounds[1];if(profile(b)>target){interval.push(null);continue}for(let j=0;j<16;j++){let m=(a+b)/2;if(profile(m)>target)a=m;else b=m}interval.push((a+b)/2)}
+ return {mu,tau,ll,lo:interval[0],hi:interval[1]};
+}
+// Deterministic prior quadrature for the known-kappa teaching BMA.
+// Families: none, one actual-test selection step, PET, PEESE.
+// Fixed and random-effects, point-null and continuous-effect models are crossed.
+function logAdd(a,b){if(a===-Infinity)return b;if(b===-Infinity)return a;let m=Math.max(a,b);return m+Math.log1p(Math.exp(Math.min(a,b)-m))}
+function logSum(xs){let s=-Infinity;for(let x of xs)s=logAdd(s,x);return s}
+function gridNodes(lo,hi,step,extras=[]){let a=[];for(let j=0;j<=Math.round((hi-lo)/step);j++)a.push(+((lo+j*step).toFixed(7)));a.push(...extras);return [...new Set(a.filter(v=>v>=lo&&v<=hi).map(v=>+v.toFixed(7)))].sort((a,b)=>a-b)}
+function priorGrid(nodes,distribution){return nodes.map((x,i)=>{let l=i?(nodes[i-1]+x)/2:-Infinity,h=i===nodes.length-1?Infinity:(nodes[i+1]+x)/2;return {x,w:Math.max(1e-300,distribution(h)-distribution(l)),width:(Number.isFinite(h)&&Number.isFinite(l)?h-l:(i?x-nodes[i-1]:nodes[i+1]-x))}})}
+function qCDF(x){return x===Infinity?1:x===-Infinity?0:cdf(x)}
+function mixtureQuantile(nodes,p){let z=0;for(let a of nodes){z+=a.w;if(z>=p-1e-12)return a.x}return nodes.at(-1).x}
+function bayesFit(st,p,{fine=false,law="gen",predictor="modified"}={},progress=()=>{}){
+ if(st.length<3)throw Error("At least three published studies are needed.");
+ const families=[["none",.5],["selection",.25],["pet",.125],["peese",.125]],mSD=Math.SQRT1_2,tSD=Math.sqrt(1/8);
+ // Dense prior grids near zero and the unadjusted test-aligned estimate.
+ const center=avg(st.map(a=>a.x)),sdMean=1/Math.sqrt(sum(st.map(a=>1/(a.designSE*a.designSE)))),mStep=fine?.035:.055,denseStep=Math.max(fine?.0025:.004,Math.min(fine?.012:.02,sdMean/(fine?3:2)));
+ const bound=Math.max(3.1,Math.abs(center)+1.2),extras=[0];for(let c of [0,center])for(let j=-Math.ceil(.16/denseStep);j<=Math.ceil(.16/denseStep);j++)extras.push(c+j*denseStep);
+ const mu=priorGrid(gridNodes(-bound,bound,mStep,extras),a=>qCDF(a/mSD));
+ const muRows=[{x:0,w:.5,width:0,null:true},...mu.map(a=>({...a,w:.5*a.w,null:false}))];
+ const tauN=[...gridNodes(.01,.30,fine?.018:.028),...gridNodes(.325,.9,fine?.035:.05),...gridNodes(.95,1.8,.1)].sort((a,b)=>a-b);
+ const tau=priorGrid(tauN,a=>a<=0?0:Math.min(1,2*qCDF(a/tSD)-1)),tauRows=[{x:0,w:.5},...tau.map(a=>({...a,w:a.w*.5}))];
+ // Midpoint quadrature in each nuisance parameter's prior probability scale.
+ // Densify near zero so weak bias models retain adequate quadrature support.
+ const u=fine?[0,.0025,.005,.01,.02,.035,.05,.075,.1,.125,.15,.175,.2,.225,.25,.275,.3,.35,.4,.45,.5,.55,.6,.65,.7,.75,.8,.85,.9,.94,.97,.99,1]:[0,.005,.015,.03,.05,.075,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7,.75,.8,.85,.9,.95,.98,1];
+ const ugrid=u.slice(1).map((h,i)=>({x:(u[i]+h)/2,lw:Math.log(h-u[i])})),betas=[1,5].map(scale=>ugrid.map(a=>({x:scale*Math.tan(Math.PI*a.x/2),lw:a.lw})));
+ const normalSig=a=>p.sided==="two"?Math.abs(a.g)>=1.95996398454*a.se:a.g>=normalCut(p.sided)*a.se;
+ const ns=st.length-st.filter(a=>law==="normal"?normalSig(a):a.sig).length,step=fine?.028:.045,L=-bound-.12,U=bound+3.2,nLookup=Math.ceil((U-L)/step)+1;
+ const rec=[],maxGrid=muRows.length*tauRows.length;
+ let done=0;
+ const prepared=st.map(a=>({a,c:Math.sqrt(a.ne)/a.k,ss:a.q.map(z=>z.s),ws:a.q.map(z=>z.w),ys:a.q.map(z=>a.t*z.s),logws:a.q.map(z=>Math.log(z.w*z.s)),cuts:a.q.map(z=>a.crit*z.s)}));
+ // Each study's log-density on a lookup grid is reused for PET and PEESE
+ // shifts. Direct quadrature is used outside the lookup interval.
+ function density(o,m,sd){if(law==="normal"){let z=(o.a.g-m)/sd;return -.5*z*z-Math.log(sd*Math.sqrt(2*Math.PI))}return knownTLogPDF(o.a.t,o.a.df,o.c*m,sd,o.a.q)}
+ function sigprob(o,m,sd){if(law==="normal"){let cut=normalCut(p.sided)*o.a.se;return clamp(cdf((m-cut)/sd)+(p.sided==="two"?cdf((-m-cut)/sd):0),1e-15,1-1e-15)}let mean=o.c*m,tot=0;for(let q=0;q<o.ss.length;q++){let cut=o.cuts[q];tot+=o.ws[q]*(cdf((mean-cut)/sd)+(p.sided==="two"?cdf((-mean-cut)/sd):0))}return clamp(tot,1e-15,1-1e-15)}
+ for(let ti=0;ti<tauRows.length;ti++){
+   let tr=tauRows[ti],r=tr.x,rows=prepared.map(o=>{let sd=law==="normal"?Math.sqrt(o.a.se*o.a.se+r*r):Math.sqrt(1+(o.c*r)**2),lookup=new Float64Array(law==="normal"?0:nLookup);if(law!=="normal")for(let j=0;j<nLookup;j++)lookup[j]=density(o,L+j*step,sd);return {...o,sd,lookup}});
+   const interp=(o,m)=>{if(law==="normal")return density(o,m,o.sd);let z=(m-L)/step,i=Math.round(z);if(i<1||i>=nLookup-1)return density(o,m,o.sd);let f=z-i,a=o.lookup[i-1],b=o.lookup[i],c=o.lookup[i+1];return b+.5*f*(c-a)+.5*f*f*(c+a-2*b)};
+   for(let mr of muRows){
+     let m=mr.x,prior=Math.log(mr.w*tr.w),base=0,probs=new Float64Array(rows.length);
+     // Evaluate base density directly; lookup interpolation is only for
+     // slope-induced mean shifts, not baseline or selection.
+     for(let i=0;i<rows.length;i++){let o=rows[i];base+=density(o,m,o.sd);probs[i]=sigprob(o,m,o.sd)}
+     let sl=-Infinity;for(let q of ugrid){let z=base+ns*Math.log(q.x);for(let a of probs)z-=Math.log(q.x+(1-q.x)*a);sl=logAdd(sl,z+q.lw)}
+     let ls=[base,sl];for(let bi=0;bi<2;bi++){let ml=-Infinity;for(let b of betas[bi]){let z=0;for(let o of rows){let ds=law==="gen"?o.a.designSE:predictor==="conventional"?o.a.se:o.a.modifiedSE,shift=b.x*(bi===0?ds:ds*ds);z+=interp(o,m+shift)}ml=logAdd(ml,z+b.lw)}ls.push(ml)}
+     for(let f=0;f<families.length;f++)rec.push({family:f,m,tau:r,null:mr.null,width:mr.width,lp:ls[f]+prior+Math.log(families[f][1])});
+     done++;
+   }
+   progress(Math.round(done/maxGrid*100));
+ }
+ const ml=logSum(rec.map(a=>a.lp));let family=Array.from({length:4},()=>({w:0,mean:0,tau:0,null:0})),pNull=0,pHet=0,totalMean=0,totalTau=0,mass=new Map(),curves=Array.from({length:4},()=>new Map());
+ for(let a of rec){let w=Math.exp(a.lp-ml);a.w=w;let f=family[a.family];f.w+=w;f.mean+=w*a.m;f.tau+=w*a.tau;if(a.null){pNull+=w;f.null+=w}else curves[a.family].set(a.m,(curves[a.family].get(a.m)||0)+w);if(a.tau>0)pHet+=w;totalMean+=w*a.m;totalTau+=w*a.tau;mass.set(a.m,(mass.get(a.m)||0)+w)}
+ let sorted=[...mass].map(([x,w])=>({x,w})).sort((a,b)=>a.x-b.x);
+ for(let i=0;i<family.length;i++){let f=family[i];if(f.w<1e-300){Object.assign(f,{mean:NaN,tau:NaN,null:NaN,lo:NaN,hi:NaN,name:families[i][0]});continue}let sub=new Map();for(let a of rec)if(a.family===i)sub.set(a.m,(sub.get(a.m)||0)+a.w/f.w);let ss=[...sub].map(([x,w])=>({x,w})).sort((a,b)=>a.x-b.x);f.mean/=f.w;f.tau/=f.w;f.null/=f.w;f.lo=mixtureQuantile(ss,.025);f.hi=mixtureQuantile(ss,.975);f.name=families[i][0]}
+ const dens=mu.map(a=>({x:a.x,width:a.width,ys:curves.map(c=>(c.get(a.x)||0)/a.width)}));
+ return {family,pNull,pHet,mean:totalMean,tau:totalTau,lo:mixtureQuantile(sorted,.025),hi:mixtureQuantile(sorted,.975),density:dens,logEvidence:ml,grid:{mu:muRows.length,tau:tauRows.length,bias:ugrid.length,lookup:nLookup,fine}};
+}
+
+function simpleStudy(p,i){
+ let r=rng((p.seed+Math.imul(i+1,0x9e3779b9))>>>0),n=p.min+Math.floor(r()*(p.max-p.min+1)),delta=p.effect+(p.tau??.3)*normal(r),a=Array.from({length:n},()=>delta+normal(r));
+ let g=avg(a)/Math.sqrt(variance(a)),t=g*Math.sqrt(n),sig=t>=critical(n-1,"one"),u=r();
+ return {i,n,g,t,delta,sig,pub:sig||u<p.retain,se:Math.sqrt((1+g*g/2)/n),modifiedSE:1/Math.sqrt(n)};
+}
+function simpleRegression(st,key,quadratic){
+ let sw=0,sx=0,sy=0,sxx=0,sxy=0;
+ for(let a of st){let se=a[key],w=1/(se*se),x=quadratic?se*se:se;sw+=w;sx+=w*x;sy+=w*a.g;sxx+=w*x*x;sxy+=w*x*a.g}
+ let den=sw*sxx-sx*sx;if(st.length<3||den<=1e-10*Math.max(1,sw*sxx))return null;
+ let slope=(sw*sxy-sx*sy)/den,intercept=(sy-slope*sx)/sw;
+ return {intercept,slope};
+}
+// Re-express the fitted locus at the original precision s, rather than refitting in a new coordinate system.
+function simpleLocusPoint(r,key,quadratic,mode,se){
+ let d=r.intercept+r.slope*(quadratic?se*se:se),numerator=key==="se"?1+d*d/2:1,n=se===0?Infinity:numerator/(se*se);
+ let v=mode==="se"?-se:mode==="precision"?1/se:mode==="invN"?-1/Math.sqrt(n):n;
+ return {d,v,n,se};
+}
+const PRESETS={balanced:{scale:"outcome",spread:40,effect:.45,hetero:.2,design:"paired",n:28,rho:.65,trials:20,noise:1.5,studies:60,retain:.35,sided:"two"},high:{scale:"contrast",spread:40,effect:.8,hetero:.2,design:"paired",n:18,rho:.8,trials:60,noise:.7,studies:60,retain:1,sided:"one025"},null:{scale:"outcome",spread:40,effect:0,hetero:0,design:"paired",n:14,rho:.45,trials:12,noise:1.5,studies:80,retain:1,sided:"two"},bias:{scale:"contrast",spread:90,effect:.3,hetero:.08,design:"paired",n:50,rho:.5,trials:50,noise:.6,studies:150,retain:.05,sided:"one"},between:{scale:"outcome",spread:40,effect:.45,hetero:.2,design:"two_group",n:32,rho:.65,trials:20,noise:1.5,studies:60,retain:.35,sided:"two"},
+small:{scale:"outcome",spread:40,effect:.15,hetero:.1,design:"paired",n:42,rho:.5,trials:30,noise:1,studies:80,retain:1,sided:"two"},
+heterogeneous:{scale:"outcome",spread:40,effect:.3,hetero:.55,design:"paired",n:38,rho:.5,trials:30,noise:1,studies:80,retain:1,sided:"two"},
+correlated:{scale:"outcome",spread:40,effect:.25,hetero:.15,design:"paired",n:12,rho:.9,trials:60,noise:.4,studies:60,retain:1,sided:"two"},
+mixed:{scale:"outcome",spread:40,effect:.45,hetero:.25,design:"mixed_2x2",n:30,rho:.6,trials:40,noise:1,studies:70,retain:.5,sided:"two"}};
+const INPUTS=["effect","hetero","design","scale","modifiedBasis","n","spread","rho","trials","noise","studies","retain","sided","seed"], RANGE=INPUTS.filter(x=>$(x).type==="range");
+function getP(){return Object.fromEntries(INPUTS.map(k=>[k,$(k).tagName==="SELECT"?$(k).value:Number($(k).value)]))}
+function setPreset(k){if(!PRESETS[k])return;$("modifiedBasis").value="pooled";for(let [x,v] of Object.entries(PRESETS[k]))$(x).value=v;$("preset").value=k}
+function updateControls(p){for(let k of RANGE){let el=$(k),f=100*(+el.value-el.min)/(el.max-el.min);el.style.setProperty("--fill",f+"%");$(k+"Val").textContent=k==="retain"?pct(p[k]):k==="spread"?"±"+p[k]+"%":["n","trials","studies"].includes(k)?p[k]:fmt(p[k],k==="noise"?1:2)}let rep=D[p.design].groups.some(g=>g.length>1);$("rho").disabled=!rep;$("rhoNote").textContent=rep?"Across repeated conditions":"Not used in independent groups"}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),line=(x1,y1,x2,y2,cl="",style="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cl}" style="${style}"/>`,txt=(x,y,t,a="middle",style="")=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${style}">${esc(t)}</text>`,rect=(x,y,w,h,fill,op=1)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${fill}" opacity="${op}"/>`,path=(pts,color,width=1.7,dash="")=>`<path d="${pts.map(([x,y],j)=>(j?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)).join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+function nice(lo,hi,n=5){let s=(hi-lo)/n,base=10**Math.floor(Math.log10(Math.max(s,1e-8))),frac=s/base,step=(frac<=1?1:frac<=2?2:frac<=2.5?2.5:frac<=5?5:10)*base;let a=Math.floor(lo/step)*step,b=Math.ceil(hi/step)*step,vals=[];for(let i=0;i<20;i++){let x=a+i*step;if(x>b+step/10)break;vals.push(Math.abs(x)<1e-10?0:x)}return {lo:a,hi:b,vals,step}}
+function axis(svgid,{W,H,L=48,R=14,T=12,B=38,xlo,xhi,ylo,yhi,xticks,yticks,xlab,ylab,xf=x=>fmt(x,1),yf=y=>fmt(y,2)}){let X=x=>L+(x-xlo)/(xhi-xlo)*(W-L-R),Y=y=>T+(yhi-y)/(yhi-ylo)*(H-T-B),s="";for(let x of xticks){s+=line(X(x),T,X(x),H-B,"grid")+txt(X(x),H-B+17,xf(x))}for(let y of yticks){s+=line(L,Y(y),W-R,Y(y),"grid")+txt(L-7,Y(y)+4,yf(y),"end")}s+=line(L,H-B,W-R,H-B,"axis")+line(L,T,L,H-B,"axis");if(xlab)s+=txt((L+W-R)/2,H-3,xlab);if(ylab)s+=`<text transform="translate(12 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(ylab)}</text>`;return {X,Y,s,L,R,T,B,W,H}}
+let state={p:null,par:null,studies:[],selected:0,fits:null};const methodSpec=[["normal","Normal ML",COLORS.blue],["nselect","Normal / selection",COLORS.purple],["gen","GenMA ML",COLORS.accent],["gselect","GenMA / selection",COLORS.ink]];
+const contourColors=["#dde6ed","#e9edf2","#f3f5f7"], contourP=[.1,.05,.01];
+const contourCache=new Map();
+function twoSidedCritical(df,alpha){let key=df+"|"+alpha;if(contourCache.has(key))return contourCache.get(key);let lo=0,hi=20;for(let i=0;i<45;i++){let mid=(lo+hi)/2;if(tcdf(mid,df)<1-alpha/2)lo=mid;else hi=mid}let v=(lo+hi)/2;contourCache.set(key,v);return v}
+function contourRegions(ax,xlo,xhi,maxSE,cutoff){
+ let {X,Y}=ax,out="";
+ for(let i=2;i>=0;i--){let right=[];for(let j=0;j<=45;j++){let se=maxSE*j/45,cut=cutoff(se,contourP[i],i);right.push([cut,-se])}
+   let left=right.map(([v,y])=>[-v,y]);
+   let coords=right.concat(left.reverse()).map(([a,b])=>[X(clamp(a,xlo,xhi)),Y(b)].join(",")).join(" ");
+   out+=`<polygon data-contour="${contourP[i]}" points="${coords}" fill="${contourColors[i]}" opacity=".9" pointer-events="none"/>`;
+ }
+ return out;
+}
+function contourLegend(){return '<span><i class="sq" style="background:#dde6ed"></i>p ≥ .10</span><span><i class="sq" style="background:#e9edf2"></i>.05 ≤ p &lt; .10</span><span><i class="sq" style="background:#f3f5f7"></i>.01 ≤ p &lt; .05</span><span>p &lt; .01: white</span>'}
+function renderFunnel(){
+ let contourMode=["actual","conventional"].includes($("funnelMode").value);$("contour").disabled=!contourMode;
+ if($("funnelMode").value!=="actual"){renderSEFunnel();return;}
+ const showUnpublished=$("reveal").checked;
+ $("funnelLegend").innerHTML='<span><i class="dot" style="background:#007a70"></i>Published</span>'+(showUnpublished?'<span><i class="dot" style="background:#b6c0ca"></i>Unpublished</span>':'')+'<span><i class="swatch-line"></i>Actual t-test threshold</span><span><i class="swatch-line" style="border-color:#c98a18"></i>True effect</span>';$("funnelDescription").textContent="Test-aligned estimate, κt/√nₑff, against population-κ precision, κ/√nₑff. "+($("contour").checked?"Contours use two-sided t probabilities; dashed line shows the chosen selection cutoff.":"The shaded region contains nonsignificant tests.");if($("contour").checked)$("funnelLegend").innerHTML+=contourLegend();let {p,par,studies,selected}=state,show=$("reveal").checked,ss=studies.filter(s=>show||s.pub),g=par.ng,W=630,H=330;let xvals=ss.map(s=>s.x).concat([par.delta,0]),maxSE=Math.max(...studies.map(a=>a.designSE)),minSE=Math.min(...studies.map(a=>a.designSE));let x=nice(Math.min(...xvals,-2.3*maxSE)-.05,Math.max(...xvals,2.3*maxSE)+.05,6),y=nice(0,maxSE*1.17,4);let ax=axis("funnel",{W,H,xlo:x.lo,xhi:x.hi,ylo:-y.hi,yhi:0,xticks:x.vals,yticks:y.vals.map(v=>-v),xlab:"Test-aligned effect",ylab:"Population-κ SE",yf:v=>fmt(-v,2)}),{X,Y}=ax,s=ax.s;
+ let border=[];for(let j=0;j<=45;j++){let se=Math.max(.00001,y.hi*j/45),n=clamp(Math.round(g*(par.k/se)**2),5,1e9),c=critical(Math.min(100000,g*(n-1)),p.sided);border.push([c*se,-se])}
+ let l=p.sided==="two"?border.map(([v,y])=>[-v,y]):border.map(([,y])=>[x.lo,y]);const P=pts=>pts.map(([v,y])=>[X(clamp(v,x.lo,x.hi)),Y(y)]);
+ if($("contour").checked){s+=contourRegions(ax,x.lo,x.hi,y.hi,(se,alpha)=>{let nn=clamp(Math.round(g*(par.k/Math.max(1e-5,se))**2),5,1e9);return se*twoSidedCritical(Math.min(100000,g*(nn-1)),alpha)})}else s+=`<polygon points="${P(border.concat(l.slice().reverse())).map(a=>a.join(",")).join(" ")}" fill="#edf4f2" opacity=".80"/>`;
+ s+=path(P(border),COLORS.accent,1.25,"5 4");if(p.sided==="two")s+=path(P(l),COLORS.accent,1.25,"5 4");s+=line(X(par.delta),ax.T,X(par.delta),H-ax.B,"","stroke:"+COLORS.gold+";stroke-width:1.6;stroke-dasharray:5 4");
+ for(let a of ss){let active=a.i===selected;s+=`<circle tabindex="0" role="button" aria-label="Study ${a.i+1}, ${a.pub?"published":"unpublished"}, t ${fmt(a.t)}" data-study="${a.i}" cx="${X(a.x)}" cy="${Y(-a.designSE)}" r="${active?5.5:4}" class="${a.pub?"selected":"excluded"} ${active?"active":""}"><title>Study ${a.i+1} · ${a.pub?"published":"unpublished"} · N=${a.total} · t=${fmt(a.t)} · d=${fmt(a.g)}</title></circle>`}
+ $("funnel").innerHTML=s;
+}
+function renderSEFunnel(){
+ let {par,studies,selected}=state,show=$("reveal").checked,ss=studies.filter(a=>show||a.pub),mode=$("funnelMode").value,W=630,H=330;
+ let isSE=["conventional","modified","both"].includes(mode),isPrecision=["precision","modprecision"].includes(mode),inverse=mode==="invN",size=mode==="sampleN";
+ let labels={conventional:"Conventional SE",modified:"Modified SE",both:"Standard error",precision:"Conventional precision (1/SE)",modprecision:"Modified precision (1/SE)",invN:"1/√n effective",sampleN:"Total sample size N"};
+ let values=a=>mode==="both"?[[-a.se,COLORS.blue],[-a.modifiedSE,COLORS.purple]]:mode==="conventional"?[[-a.se,COLORS.blue]]:mode==="modified"?[[-a.modifiedSE,COLORS.purple]]:mode==="precision"?[[1/a.se,COLORS.blue]]:mode==="modprecision"?[[1/a.modifiedSE,COLORS.purple]]:inverse?[[-1/Math.sqrt(a.ne),COLORS.accent]]:[[a.total,COLORS.accent]];
+ let xv=studies.map(a=>a.g),xr=nice(Math.min(0,par.delta,...xv)-.05,Math.max(0,par.delta,...xv)+.05,5),
+     ys=studies.flatMap(a=>values(a).map(v=>v[0])),
+     y=(isSE?nice(0,Math.max(...studies.flatMap(a=>[a.se,a.modifiedSE]))*1.12,4):isPrecision?nice(0,Math.max(...studies.flatMap(a=>[1/a.se,1/a.modifiedSE]))*1.09,4):inverse?nice(0,-Math.min(...ys)*1.12,4):nice(0,Math.max(...ys)*1.09,4));
+ let invert=isSE||inverse;
+ let ax=axis("funnel",{W,H,xlo:xr.lo,xhi:xr.hi,ylo:invert?-y.hi:0,yhi:invert?0:y.hi,xticks:xr.vals,yticks:invert?y.vals.map(v=>-v):y.vals,xlab:par.contrast?"Paired d_z":"Outcome-standardised d_av",ylab:labels[mode],yf:v=>size?String(Math.round(v)):fmt(invert?-v:v,2)}),{X,Y}=ax,s=ax.s;
+ if(mode==="conventional"&&$("contour").checked)s+=contourRegions(ax,xr.lo,xr.hi,y.hi,(se,alpha,i)=>se*[1.64485362695,1.95996398454,2.57582930355][i]);
+ s+=line(X(par.delta),ax.T,X(par.delta),H-ax.B,"","stroke:"+COLORS.gold+";stroke-width:1.6;stroke-dasharray:5 4");
+ for(const a of ss){let specs=values(a),active=a.i===selected;
+   if(mode==="both")s+=line(X(a.g),Y(specs[0][0]),X(a.g),Y(specs[1][0]),"","stroke:#9aa5b1;stroke-width:"+(active?1.9:.8)+";opacity:"+(active?1:.45));
+   for(const [v,color] of specs)s+=`<circle tabindex="0" role="button" aria-label="Study ${a.i+1}, ${a.pub?"published":"unpublished"}" data-study="${a.i}" cx="${X(a.g)}" cy="${Y(v)}" r="${active?5.5:3.8}" fill="${a.pub?color:"white"}" stroke="${active?COLORS.ink:color}" stroke-width="${active?2:1.2}" opacity="${a.pub?.86:.65}" style="cursor:pointer"><title>Study ${a.i+1} · d=${fmt(a.g)} · conventional SE=${fmt(a.se)} · modified SE=${fmt(a.modifiedSE)} · 1/√n_eff=${fmt(1/Math.sqrt(a.ne))} · N=${a.total}</title></circle>`;
+ }
+ $("funnel").innerHTML=s;
+ let legend=mode==="both"?'<span><i class="dot" style="background:#2b5d8a"></i>Conventional SE</span><span><i class="dot" style="background:#6d4c9f"></i>Modified SE</span>':'<span><i class="dot" style="background:'+values(studies[0])[0][1]+'"></i>Published</span>';
+ $("funnelLegend").innerHTML=legend+(show?'<span>Open circles: unpublished</span>':'')+'<span><i class="swatch-line" style="border-color:#c98a18"></i>True effect</span>';
+ let description=mode==="both"?"Conventional SE includes an effect-dependent term; modified SE uses correlation and effective sample size. A line joins the two SEs for each study.":mode==="conventional"?"Conventional SE depends on the estimated effect; smaller SE is at the top.":mode==="modified"?"Modified SE uses a common estimated correlation (or each study’s own if selected); for paired d_z it is 1/√n. Smaller SE is at the top.":isPrecision?"Precision is the reciprocal of SE; higher precision is at the top.":inverse?"Inverse square root of effective sample size, with smaller values at the top.": "Total participant count; larger studies are at the top.";
+ if(mode==="conventional"&&$("contour").checked){$("funnelLegend").innerHTML+=contourLegend();description+=" Contours use two-sided normal-z probabilities."}$("funnelDescription").textContent=description;
+}
+function renderHist(){let {par,studies}=state,show=$("reveal").checked,ss=studies.filter(s=>show||s.pub),g=ss.map(a=>a.g);if(!g.length){$("hist").innerHTML=txt(160,90,"No published studies");return}let lo=Math.min(...g,0,par.delta)-.01,hi=Math.max(...g,0,par.delta)+.01,bins=14,step=(hi-lo)/bins,all=Array(bins).fill(0),pub=Array(bins).fill(0);for(let a of ss){let k=clamp(Math.floor((a.g-lo)/step),0,bins-1);all[k]++;if(a.pub)pub[k]++}let x=nice(lo,hi,4),y=nice(0,Math.max(1,...all),4),ax=axis("hist",{W:320,H:195,L:35,R:9,xlo:x.lo,xhi:x.hi,ylo:0,yhi:y.hi,xticks:x.vals,yticks:y.vals,ylab:"Studies",xlab:par.contrast?"Paired d_z":"Outcome-standardised d_av",yf:v=>String(Math.round(v))}),{X,Y}=ax,s=ax.s;for(let j=0;j<bins;j++){let a=X(lo+j*step)+1,w=X(lo+(j+1)*step)-a-1;s+=rect(a,Y(all[j]),w,Y(0)-Y(all[j]),COLORS.grey,.65)+rect(a,Y(pub[j]),w,Y(0)-Y(pub[j]),COLORS.accent,.85)}s+=line(X(par.delta),ax.T,X(par.delta),195-ax.B,"","stroke:"+COLORS.gold+";stroke-dasharray:5 3;stroke-width:1.5");$("hist").innerHTML=s}
+function renderSelection(){let {studies}=state,groups=[studies.filter(a=>a.sig),studies.filter(a=>!a.sig)],s="",max=Math.max(1,...groups.map(g=>g.length)),Y=n=>170-n/max*125;groups.forEach((g,i)=>{let x=75+i*147,np=g.filter(a=>a.pub).length;s+=rect(x-29,Y(g.length),58,170-Y(g.length),COLORS.grey,.65)+rect(x-29,Y(np),58,170-Y(np),COLORS.accent,.85)+txt(x,Y(g.length)-7,np+" / "+g.length)+txt(x,188,i?"Nonsignificant":"Significant")+txt(x,203,g.length?pct(np/g.length)+" published":"—")});s+=line(19,170,302,170,"axis");$("selection").innerHTML=s}
+function renderStudy(){let {p,par,studies,selected}=state,a=studies.find(v=>v.i===selected);if(!a)return;let show=$("reveal").checked;if(!show&&!a.pub){a=studies.find(v=>v.pub);if(!a){$("participants").innerHTML=txt(150,100,"No published studies");$("studyStats").innerHTML="";$("studyState").textContent="No studies available";return}state.selected=a.i}
+ $("study").value=a.i;$("studyState").textContent=a.pub?"Published study":"Unpublished study (revealed)";$("studyState").className="study-status"+(a.pub?"":" excluded");
+ let {cells}=a,all=cells.flat(),y=nice(Math.min(0,...all),Math.max(0,...all),5),xpos=j=>cells.length===1?150:52+j*(220/(cells.length-1)),Y=v=>15+(y.hi-v)/(y.hi-y.lo)*190,s="";
+ for(let v of y.vals){s+=line(35,Y(v),286,Y(v),"grid")+txt(28,Y(v)+4,fmt(v,1),"end")};s+=line(35,Y(0),286,Y(0),"zero");par.d.groups.forEach(g=>{if(g.length>1){for(let j=0;j<Math.min(a.n,35);j++){s+=path(g.map(c=>[xpos(c),Y(cells[c][j])]),"#b6c0ca",.7)}}});let r=rng(a.i+133);for(let j=0;j<cells.length;j++){for(let v of cells[j].slice(0,65)){let x=xpos(j)+(r()-.5)*15;s+=`<circle cx="${x}" cy="${Y(v)}" r="2.6" fill="${j%2?COLORS.blue:COLORS.accent}" opacity=".55"/>`}let m=avg(cells[j]);s+=line(xpos(j)-14,Y(m),xpos(j)+14,Y(m),"","stroke:"+COLORS.ink+";stroke-width:2.5")+txt(xpos(j),222,par.d.labels[j]);}$("participants").innerHTML=s+txt(160,242,"Condition");
+ $("studyStats").innerHTML=[["N",a.total],["t ("+a.df+")",fmt(a.t)],["p",a.pval<.001?"< .001":fmt(a.pval,3)],[par.contrast?"Paired d_z":"Cohen d_av",fmt(a.g)],["Conventional SE",fmt(a.se)],["Modified SE",fmt(a.modifiedSE)],["Sample κ̂",fmt(a.khat)],["Sample correlation",par.d.groups[0].length>1?fmt(a.rhat):"—"],["True study δ",fmt(a.delta)]].map(([k,v])=>`<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+}
+function renderPower(){let {p,par}=state,W=295,H=215,other=p.design==="paired"?"two_group":(p.design==="two_group"||p.design==="one_sample"?"paired":p.design==="within_2x2"?"between_2x2":"within_2x2"),axisMax=Math.max(120,Math.ceil(par.total*1.4/20)*20),x=nice(0,axisMax,4),ax=axis("power",{W,H,L:52,R:10,xlo:0,xhi:x.hi,ylo:0,yhi:1,xticks:x.vals,yticks:[0,.25,.5,.75,1],xlab:"Total participants",ylab:"Power",xf:v=>String(Math.round(v)),yf:v=>pct(v)}),{X,Y}=ax,s=ax.s;for(let [design,color] of [[p.design,COLORS.accent],[other,COLORS.blue]]){let pts=[],groups=D[design].groups.length;for(let j=0;j<=45;j++){let N=x.hi*j/45,n=Math.max(5,Math.round(N/groups)),q=params(p,design,n);pts.push([X(n*groups),Y(powerAt(q.delta,q.k,q.ne,q.df,p.sided))])}s+=path(pts,color,1.9)}let pow=powerAt(par.delta,par.k,par.ne,par.df,p.sided);s+=line(ax.L,Y(.8),W-ax.R,Y(.8),"","stroke:#9aa5b1;stroke-dasharray:4 4")+line(X(par.total),ax.T,X(par.total),H-ax.B,"","stroke:"+COLORS.accent+";stroke-dasharray:3 3")+`<circle cx="${X(par.total)}" cy="${Y(pow)}" r="4.5" fill="${COLORS.accent}"/>`;$("powerLegend").innerHTML='<span><i class="dot" style="background:#007a70"></i>'+esc(D[p.design].brief)+'</span><span><i class="dot" style="background:#2b5d8a"></i>'+esc(D[other].brief)+'</span>';$("power").innerHTML=s;$("powerBig").textContent=pct(pow);
+}
+function renderProcess(){let {par,p}=state;let vals=[["Stable variance",fmt(1)],["Trial mean variance",fmt(p.noise**2/p.trials)],["Outcome SD",fmt(par.ref)],["Measured correlation",par.d.groups.some(g=>g.length>1)?fmt(p.rho/par.v):"—"],["Contrast SD",fmt(par.physicalK*par.ref)],["Effective n at chosen design",fmt(par.ne,1)],["Error degrees of freedom",par.df],["Population-κ SE",fmt(par.k/Math.sqrt(par.ne))]];$("process").innerHTML=vals.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}
+function renderFits(){
+ let {fits,par}=state;if(!fits)return;let xvals=[par.delta,0];for(let a of Object.values(fits))if(a)xvals.push(a.mu,...[a.lo,a.hi].filter(Number.isFinite));
+ let x=nice(Math.min(...xvals)-.05,Math.max(...xvals)+.05,5),W=630,H=198,L=175,R=13,T=22,B=35,X=v=>L+(v-x.lo)/(x.hi-x.lo)*(W-L-R),s="";
+ for(let v of x.vals)s+=line(X(v),T,X(v),H-B,"grid")+txt(X(v),H-B+18,fmt(v,2));
+ s+=line(X(par.delta),T-6,X(par.delta),H-B,"","stroke:"+COLORS.gold+";stroke-width:1.7;stroke-dasharray:5 4")+txt(X(par.delta),10,"True effect","middle","fill:"+COLORS.gold);
+ methodSpec.forEach(([kind,label,col],i)=>{
+   let a=fits[kind],y=35+i*34;s+=txt(2,y-2,label,"start","fill:"+col+";font-weight:600");
+   if(a){let ci=fmt(a.lo)+" to "+fmt(a.hi);
+     s+='<g><title>'+esc(label+": mean "+fmt(a.mu,4)+"; 95% CI "+fmt(a.lo,4)+" to "+fmt(a.hi,4)+"; τ "+fmt(a.tau,4))+'</title>';
+     s+=txt(2,y+11,fmt(a.mu)+" ["+fmt(a.lo)+", "+fmt(a.hi)+"] · τ "+fmt(a.tau),"start","font-size:10px");
+     if(Number.isFinite(a.lo)&&Number.isFinite(a.hi))s+=line(X(a.lo),y,X(a.hi),y,"","stroke:"+col+";stroke-width:2");
+     s+=`<circle cx="${X(a.mu)}" cy="${y}" r="5" fill="${col}"/></g>`;
+   }else s+=txt(L+20,y+4,"Not estimable","start");
+ });
+ s+=line(L,H-B,W-R,H-B,"axis")+txt((L+W-R)/2,H-1,par.contrast?"Mean d_z":"Mean d_av");$("estimates").innerHTML=s;
+ $("fitTruth").textContent="Generating effect "+fmt(par.delta)+", τ "+fmt(par.tau)+".";
+}
+let version=0,timer=0,fitWorker=null,workerUrl=null,bayesWorker=null,bayesUrl=null,bayesTimer=null,bayesCache=new Map();
+const pctB=x=>!Number.isFinite(x)?"—":x<.001&&x>0?"<0.1%":x>.999&&x<1?">99.9%":(100*x).toFixed(1)+"%";
+const B_METHODS=[["gen","GenMA","#007a70","", "showGen"],["normal","Conventional SE","#2b5d8a","5 4","showNormal"],["modified","Modified SE","#6d4c9f","2 3","showModified"]];
+const B_NAMES=["No adjustment","Selection","PET","PEESE"],B_COLS=["#586577","#007a70","#6d4c9f","#c98a18"];
+function bKey(){return JSON.stringify(state.p)+"|"+$("fineBayes").checked}
+function stopBayes(){bayesWorker?.terminate();bayesWorker=null;clearTimeout(bayesTimer);$("cancelBayes").hidden=true;$("runBayes").disabled=false;$("bayesProgress").hidden=true;}
+function clearBayes(){stopBayes();$("bayesResults").hidden=true;$("bayesStatus").textContent=state.studies.filter(a=>a.pub).length<3?"Fewer than three published studies": "Ready to fit."}
+let currentBayes=null;
+function renderBayes(bundle){
+ currentBayes=bundle;let r=bundle.gen,n=bundle.normal,m=bundle.modified;
+ $("bayesResults").hidden=false;
+ let summaryIds={gen:"summaryGen",normal:"summaryNormal",modified:"summaryModified"};
+ for(let [key,label] of B_METHODS){let a=bundle[key],el=$(summaryIds[key]);el.textContent=fmt(a.mean)+" ["+fmt(a.lo)+", "+fmt(a.hi)+"]";el.setAttribute("title","Posterior mean and 95% credible interval; probability of an effect "+pctB(1-a.pNull));}
+ $("bHeterogeneity").textContent="Probability of heterogeneity: "+B_METHODS.map(([key,label])=>label+" "+pctB(bundle[key].pHet)).join(" · ");
+ const visible=B_METHODS.filter(a=>$(a[4]).checked),family=$("showFamilies").checked&&$("showGen").checked;
+ let d=B_METHODS.map(([key])=>bundle[key].density.filter(a=>sum(a.ys)>1e-5));
+ let coords=d.flat().map(a=>a.x),total=d.flat().map(a=>sum(a.ys));
+ let lo=Math.min(0,state.par.delta,...coords)-.03,hi=Math.max(0,state.par.delta,...coords)+.03,x=nice(lo,hi,5),y=nice(0,Math.max(.001,...total),4),ax=axis("posterior",{W:630,H:260,L:52,R:14,xlo:x.lo,xhi:x.hi,ylo:0,yhi:y.hi,xticks:x.vals,yticks:y.vals,xlab:state.par.contrast?"Population d_z":"Population d_av",ylab:"Posterior density",xf:v=>fmt(v,2),yf:v=>fmt(v,1)}),{X,Y}=ax,s=ax.s;
+ for(let [key,label,col,dash] of visible){let dd=bundle[key].density.filter(a=>x.lo<=a.x&&a.x<=x.hi);s+=path(dd.map(a=>[X(a.x),Y(sum(a.ys))]),col,2.4,dash)}
+ if(family){let dd=r.density.filter(a=>x.lo<=a.x&&a.x<=x.hi);for(let i=0;i<4;i++)s+=path(dd.map(a=>[X(a.x),Y(a.ys[i])]),B_COLS[i],1.4)}
+ s+=line(X(state.par.delta),ax.T,X(state.par.delta),260-ax.B,"","stroke:#c98a18;stroke-dasharray:4 3;stroke-width:1.4")+line(X(0),ax.T,X(0),260-ax.B,"zero");$("posterior").innerHTML=s;
+ $("bLegend").innerHTML='<span><i class="swatch-line" style="border-color:#c98a18"></i>True effect</span>'+(family?B_NAMES.map((n,i)=>'<span><i class="dot" style="background:'+B_COLS[i]+'"></i>'+n+'</span>').join(""):"");
+ let mass=txt(3,13,"Point probability μ = 0","start","font-weight:600");
+ for(let [i,[key,label,col]] of B_METHODS.entries()){if(!$(B_METHODS[i][4]).checked)continue;let prob=bundle[key].pNull,y=19+i*18;mass+=txt(4,y+12,label,"start")+rect(155,y,390,12,"#edf0f4")+rect(155,y,390*prob,12,col)+txt(Math.min(610,161+390*prob),y+11,pctB(prob),"start")}
+ $("nullmass").innerHTML=mass;
+ let html="",Xb=v=>155+v*390;for(let f=0;f<4;f++){let y=8+f*58;html+=txt(3,y+24,B_NAMES[f],"start","font-weight:600");for(let [i,[key,label,col]] of B_METHODS.entries()){if(!$(B_METHODS[i][4]).checked)continue;let w=bundle[key].family[f].w,yy=y+i*15;let fresult=bundle[key].family[f];html+='<g><title>'+esc(label+" · "+B_NAMES[f]+": "+(w*100).toFixed(2)+"%; mean "+fmt(fresult.mean)+", 95% CrI "+fmt(fresult.lo)+" to "+fmt(fresult.hi))+'</title>'+rect(155,yy,390,12,"#edf0f4")+rect(155,yy,w*390,12,col,.87)+txt(Math.min(610,Xb(w)+5),yy+10,pctB(w),"start")+'</g>'}}$("modelweights").innerHTML=html;
+ $("bayesStatus").textContent=(r.grid.fine?"Fine":"Standard")+" integration grid";
+}
+function runBayes(){stopBayes();let pub=state.studies.filter(a=>a.pub);if(pub.length<3){clearBayes();return}let key=bKey(),v=version;if(bayesCache.has(key)){renderBayes(bayesCache.get(key));return}
+ $("runBayes").disabled=true;$("cancelBayes").hidden=false;$("bayesProgress").hidden=false;$("bayesProgressBar").style.width="0%";$("bayesStatus").textContent="Integrating model evidence…";$("bayesResults").hidden=true;
+ const finish=r=>{if(version!==v||key!==bKey())return;stopBayes();if(bayesCache.size>6)bayesCache.clear();bayesCache.set(key,r);renderBayes(r)};
+ const fail=e=>{stopBayes();$("bayesStatus").textContent="Bayesian fit unavailable: "+e};
+ try{if(!bayesUrl)throw Error("This browser cannot create the background worker.");bayesWorker=new Worker(bayesUrl);bayesWorker.onmessage=e=>{if(version!==v||key!==bKey())return;let d=e.data;if(d.progress!=null){$("bayesProgressBar").style.width=d.progress+"%";$("bayesStatus").textContent="Integrating model evidence… "+d.progress+"%"}else if(d.error)fail(d.error);else finish(d.result)};bayesWorker.onerror=()=>fail("Background worker failed");bayesWorker.postMessage({p:state.p,studies:pub.map(({cells,means,...a})=>a),fine:$("fineBayes").checked})}catch(e){fail(e.message)}
+}
+const scriptSource=document.currentScript.textContent;
+try {
+ const core=scriptSource.split("const PRESETS=")[0];
+ const workerMain='self.onmessage=({data})=>{try{let fits={};for(let k of ["normal","nselect","gen","gselect"])fits[k]=fit(data.studies,k,data.p);self.postMessage({fits})}catch(e){self.postMessage({error:String(e)})}};';
+ workerUrl=URL.createObjectURL(new Blob([core,workerMain],{type:"text/javascript"}));
+ const bayesMain='self.onmessage=({data})=>{try{let gen=bayesFit(data.studies,data.p,{fine:data.fine},progress=>self.postMessage({progress:Math.round(progress*.65)}));let normal=bayesFit(data.studies,data.p,{fine:data.fine,law:"normal",predictor:"conventional"},progress=>self.postMessage({progress:65+Math.round(progress*.175)}));let modified=bayesFit(data.studies,data.p,{fine:data.fine,law:"normal",predictor:"modified"},progress=>self.postMessage({progress:83+Math.round(progress*.17)}));self.postMessage({result:{gen,normal,modified}})}catch(e){self.postMessage({error:String(e)})}};';
+ bayesUrl=URL.createObjectURL(new Blob([core,bayesMain],{type:"text/javascript"}));
+}catch(e){}
+function completeFit(v,fits,pub){
+ if(v!==version)return;
+ state.fits=fits;renderFits();
+ $("fitStatus").textContent=pub.length<3?"Fewer than three published studies":(fits.nselect===null?"Normal selection unavailable":"Maximum likelihood");
+}
+function startFit(v,pub,p){
+ if(v!==version)return;
+ const local=()=>{if(v!==version)return;const fits={};for(let [k] of methodSpec)fits[k]=fit(pub,k,p);completeFit(v,fits,pub)};
+ if(!workerUrl){local();return}
+ try {
+  fitWorker=new Worker(workerUrl);
+  fitWorker.onmessage=e=>{if(v!==version)return;fitWorker?.terminate();fitWorker=null;if(e.data.error){local();return}completeFit(v,e.data.fits,pub)};
+  fitWorker.onerror=()=>{if(v!==version)return;fitWorker?.terminate();fitWorker=null;local()};
+  fitWorker.postMessage({p,studies:pub.map(({q,cells,means,...a})=>({...a,q}))});
+ }catch(e){local()}
+}
+function update(){if($("design").value!=="paired")$("scale").value="outcome";$("scale").disabled=$("design").value!=="paired";let rep=D[$("design").value].groups[0].length>1&&$("scale").value!=="contrast";$("modifiedBasis").disabled=!rep;if(!rep)$("modifiedBasis").value="pooled";fitWorker?.terminate();fitWorker=null;let v=++version,p=getP();p.seed=clamp(Math.round(p.seed)||1203,1,2147483647);updateControls(p);let par=params(p),studies=Array.from({length:p.studies},(_,i)=>makeStudy(p,i)),modified=applyModifiedPrecision(studies,p);$("modifiedBasisNote").textContent=rep?(modified.study?"Study-specific estimates":("Pooled correlation "+fmt(modified.r))):"No correlation term on this scale";state={p,par,studies,modified,selected:Math.min(state.selected,studies.length-1),fits:null};
+ let pub=studies.filter(a=>a.pub),pow=powerAt(par.delta,par.k,par.ne,par.df,p.sided);$("mTrue").textContent=fmt(par.delta);$("mK").textContent=fmt(par.k);$("mPublished").textContent=pub.length+" / "+studies.length;$("mPower").textContent=pct(pow);renderSelections();renderFunnel();renderHist();renderSelection();renderStudy();renderPower();renderProcess();clearBayes();if(bayesCache.has(bKey()))renderBayes(bayesCache.get(bKey()));else if($("autoBayes").checked)bayesTimer=setTimeout(runBayes,450);$("fitStatus").textContent="Fitting…";$("fitTruth").textContent="";$("estimates").innerHTML=txt(315,80,"Updating likelihoods…");
+ clearTimeout(timer);timer=setTimeout(()=>startFit(v,pub,p),90)
+}
+function renderSelections(){let show=$("reveal").checked,ss=state.studies.filter(a=>show||a.pub);$("study").innerHTML=ss.map(a=>`<option value="${a.i}">Study ${a.i+1} · ${a.pub?"published":"unpublished"}</option>`).join("");if(!ss.some(a=>a.i===state.selected))state.selected=ss[0]?.i??0;$("study").value=state.selected}
+function selectStudy(i){state.selected=i;renderStudy();renderFunnel()}
+for(let k of INPUTS)$(k).addEventListener(k==="seed"?"change":"input",()=>{$("preset").value="custom";update()});
+$("preset").addEventListener("change",()=>{setPreset($("preset").value);if($("preset").value==="high"){$("funnelMode").value="both";$("reveal").checked=true;}else if($("preset").value==="bias"){$("funnelMode").value="modified";$("reveal").checked=false;}else if($("preset").value!=="custom"){$("funnelMode").value="actual";$("reveal").checked=true;}update()});$("reset").addEventListener("click",()=>{$("contour").checked=false;$("funnelMode").value="actual";for(let m of B_METHODS)$(m[4]).checked=true;$("showFamilies").checked=false;setPreset("balanced");$("seed").value=1203;$("reveal").checked=true;state.selected=0;update()});$("resample").addEventListener("click",()=>{$("seed").value=(+($("seed").value)||1)%2147483646+1;update()});
+$("funnelMode").addEventListener("change",renderFunnel);$("contour").addEventListener("change",renderFunnel);for(let id of ["showGen","showNormal","showModified","showFamilies"])$(id).addEventListener("change",()=>{if(currentBayes&&!$("bayesResults").hidden)renderBayes(currentBayes)});
+$("reveal").addEventListener("change",()=>{renderSelections();renderFunnel();renderHist();renderStudy()});
+$("study").addEventListener("change",()=>selectStudy(Number($("study").value)));
+$("funnel").addEventListener("click",e=>{let c=e.target.closest("[data-study]");if(c)selectStudy(+c.dataset.study)});$("funnel").addEventListener("keydown",e=>{if(["Enter"," "].includes(e.key)&&e.target.dataset.study){e.preventDefault();selectStudy(+e.target.dataset.study)}});
+$("download").addEventListener("click",()=>{let {p,studies}=state,keys=["design","effect_scale","modified_correlation_basis","sample_size_variation","study","n_per_group","n_total","n_eff","df","t","p","kappa","khat","d","se_conventional","se_modified","se_study_correlation","sample_correlation","true_delta","significant","published","seed","retention","selection_rule"],rows=studies.filter(a=>$("reveal").checked||a.pub).map(a=>[p.design,p.scale,p.modifiedBasis,p.spread,a.i+1,a.n,a.total,a.ne,a.df,a.t,a.pval,a.k,a.khat,a.g,a.se,a.modifiedSE,a.ownModifiedSE,a.rhat,a.delta,a.sig,a.pub,p.seed,p.retain,p.sided]);let url=URL.createObjectURL(new Blob([[keys.join(","),...rows.map(r=>r.join(","))].join("\n")],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download="genma-simulated-studies.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+let flState=null;
+function getFunnelParameters(){
+ let p={effect:+$("flEffect").value,tau:+$("flTau").value,min:+$("flMin").value,max:+$("flMax").value,retain:+$("flRetain").value,seed:clamp(Math.round(+$("flSeed").value)||1203,1,2147483647)};
+ if(p.min>p.max){p.max=p.min;$("flMax").value=p.max}
+ $("flEffectVal").textContent=fmt(p.effect);$("flTauVal").textContent=fmt(p.tau);$("flMinVal").textContent=p.min;$("flMaxVal").textContent=p.max;$("flRetainVal").textContent=pct(p.retain);
+ return p;
+}
+function renderFunnelLab(){
+ let p=getFunnelParameters(),st=Array.from({length:120},(_,i)=>simpleStudy(p,i)),pub=st.filter(a=>a.pub),show=$("flReveal").checked,ss=st.filter(a=>show||a.pub),reg={};
+ for(let k of ["se","modifiedSE"])reg[k]={pet:simpleRegression(pub,k,false),peese:simpleRegression(pub,k,true)};
+ flState={p,st,pub,reg};$("flCount").textContent=pub.length+" / "+st.length;$("flTruth").textContent=fmt(p.effect);$("flTauSummary").textContent=fmt(p.tau);$("flUnpublishedLegend").hidden=!show;
+ let mode=$("flAxis").value,common=mode==="invN"||mode==="n",invert=mode==="se"||mode==="invN";
+ let yValue=(key,d,n,se)=>mode==="se"?-se:mode==="precision"?1/se:mode==="invN"?-1/Math.sqrt(n):n;
+ let yMax=mode==="se"?Math.max(...st.flatMap(a=>[a.se,a.modifiedSE])):mode==="precision"?Math.max(...st.flatMap(a=>[1/a.se,1/a.modifiedSE])):mode==="invN"?1/Math.sqrt(p.min):p.max;
+ let yr=nice(0,yMax*1.10,4),observed=st.map(a=>a.g),xs=[...observed,0,p.effect],span=Math.max(1,Math.max(...xs)-Math.min(...xs));
+ for(let a of Object.values(reg))for(let b of Object.values(a))if(b&&Number.isFinite(b.intercept)&&Math.abs(b.intercept-p.effect)<8*span)xs.push(b.intercept);
+ let xr=nice(Math.min(...xs)-.06,Math.max(...xs)+.06,5);
+ let yLabels={se:"Standard error",precision:"Precision (1/SE)",invN:"1/√n",n:"Sample size n"};
+ let contourOn=$("flContours").checked;$("flContourLegend").hidden=!contourOn;$("flContourLegend").innerHTML=contourOn?contourLegend():"";
+ let notes=common?"Both panels use sample size. Regression curves are the same fitted PET and PEESE loci expressed on the sample-size axis.":mode==="precision"?"The zero-SE intercepts are at infinite precision; the adjusted estimates are shown below the plots.":"";
+ if(contourOn)notes+=(notes?" ":"")+(common?"Contours show two-sided paired t probabilities in both panels.":"Contours show two-sided normal-z probabilities in the conventional panel and paired t probabilities in the modified panel.");
+ $("flAxisNote").textContent=notes;
+ for(let [key,svgId,resultId] of [["se","flConventional","flConventionalResult"],["modifiedSE","flModified","flModifiedResult"]]){
+  let W=540,H=350,ax=axis(svgId,{W,H,L:53,R:14,T:18,B:38,xlo:xr.lo,xhi:xr.hi,ylo:invert?-yr.hi:0,yhi:invert?0:yr.hi,xticks:xr.vals,yticks:invert?yr.vals.map(v=>-v):yr.vals,xlab:"Paired d_z",ylab:yLabels[mode],yf:v=>mode==="n"?String(Math.round(v)):fmt(invert?-v:v,2)}),{X,Y}=ax,s=ax.s;
+  const project=(d,v)=>[X(d),Y(v)],inside=(d,v)=>d>=xr.lo&&d<=xr.hi&&v>=(invert?-yr.hi:0)&&v<=(invert?0:yr.hi);
+  if(contourOn){
+    for(let i=2;i>=0;i--){let pts=[];for(let j=0;j<=60;j++){let mag=yr.hi*j/60,v=invert?-mag:mag, se=mode==="se"||mode==="invN"?mag:mode==="precision"?1/Math.max(1e-6,mag):1/Math.sqrt(Math.max(1,mag)),n=mode==="n"?Math.max(2,mag):Math.max(2,1/Math.max(se*se,1e-10));
+     let cut=(!common&&key==="se")?[1.64485362695,1.95996398454,2.57582930355][i]*se:twoSidedCritical(Math.min(100000,n-1),contourP[i])*se;pts.push([cut,v])}
+     let poly=pts.concat(pts.map(([x,y])=>[-x,y]).reverse()).map(([d,v])=>project(clamp(d,xr.lo,xr.hi),v).join(",")).join(" ");
+     s+=`<polygon data-fl-contour="${contourP[i]}" points="${poly}" fill="${contourColors[i]}" opacity=".9" pointer-events="none"/>`;
+    }
+  }
+  s+=line(X(0),ax.T,X(0),H-ax.B,"zero")+line(X(p.effect),ax.T,X(p.effect),H-ax.B,"","stroke:#c98a18;stroke-width:1.8;stroke-dasharray:5 4");
+  if($("flGeometry").checked){
+    const ns=[...new Set([p.min,Math.round((p.min+p.max)/2),p.max])];
+    for(let n of ns){
+      let pts=[];for(let j=0;j<=90;j++){let d=xr.lo+(xr.hi-xr.lo)*j/90,se=key==="se"?Math.sqrt((1+d*d/2)/n):1/Math.sqrt(n),v=yValue(key,d,n,se);if(inside(d,v))pts.push(project(d,v))}
+      if(pts.length>1){s+=path(pts,"#9aa5b1",1.1);let a=pts[pts.length-1];s+=txt(a[0]-4,a[1]-4,"n="+n,"end","font-size:10px;fill:#7c8793")}
+    }
+  }
+  for(let a of ss){let c=project(a.g,yValue(key,a.g,a.n,a[key]));s+=`<circle cx="${c[0]}" cy="${c[1]}" r="3.3" fill="${a.pub?"#2b5d8a":"white"}" stroke="#2b5d8a" stroke-width=".9" opacity="${a.pub?.73:.57}" data-fl-study="${a.i}"><title>Study ${a.i+1} · n=${a.n} · d_z=${fmt(a.g)} · SE=${fmt(a[key])} · ${a.pub?"published":"unpublished"}</title></circle>`}
+  let res="";
+  for(let [kind,label,col,check,dash] of [["pet","PET","#007a70","flPet",""],["peese","PEESE","#6d4c9f","flPeese","5 4"]]){
+    if(!$(check).checked)continue;let r=reg[key][kind];
+    if(!r){res+='<span style="color:'+col+'">'+label+': not estimable</span>';continue}
+    let quadratic=kind==="peese",samples=[];
+    if(mode==="se"){
+      for(let j=0;j<=160;j++)samples.push(yr.hi*j/160);
+    }else{
+      // The conventional SE includes d², so n is inferred along the original fitted locus.
+      let bound=Math.abs(r.slope)>1e-12?Math.max(0,(xr.lo-r.intercept)/r.slope,(xr.hi-r.intercept)/r.slope):1e3;
+      if(quadratic)bound=Math.sqrt(bound);
+      let maxS=Math.min(1e6,Math.max(1e-6,bound));
+      for(let j=0;j<=320;j++){
+        samples.push(maxS*j/320);
+        samples.push(maxS*Math.pow(10,-7+7*j/320));
+      }
+      samples=[...new Set(samples)].sort((a,b)=>a-b);
+    }
+    let segment=[],segments=[];
+    for(let se of samples){let q=simpleLocusPoint(r,key,quadratic,mode,se);
+      if(Number.isFinite(q.v)&&inside(q.d,q.v)&&(!common||q.n>=2))segment.push(project(q.d,q.v));
+      else if(segment.length){segments.push(segment);segment=[]}
+    }
+    if(segment.length)segments.push(segment);
+    s+='<g data-fl-fit="'+kind+'"><title>'+esc(label+" fitted locus; adjusted effect "+fmt(r.intercept,4))+'</title>';
+    for(let pts of segments)if(pts.length>1)s+=path(pts,col,2.2,dash);
+    if(invert&&inside(r.intercept,0))s+=`<circle cx="${X(r.intercept)}" cy="${Y(0)}" r="4.6" fill="${col}"><title>${label} intercept ${fmt(r.intercept,4)}</title></circle>`;
+    s+='</g>';
+    res+='<span style="color:'+col+'">'+label+' <strong>'+fmt(r.intercept)+'</strong></span>';
+  }
+  $(svgId).innerHTML=s;$(resultId).innerHTML=res||'<span class="small">Regression lines hidden</span>';
+ }
+}
+for(let id of ["flEffect","flTau","flMin","flMax","flRetain"])$(id).addEventListener("input",()=>{if(id==="flMax"&&+$("flMax").value<+$("flMin").value)$("flMin").value=$("flMax").value;renderFunnelLab()});
+for(let id of ["flReveal","flPet","flPeese","flGeometry","flSeed","flAxis","flContours"])$(id).addEventListener("change",renderFunnelLab);
+$("flAll").addEventListener("click",()=>{$("flRetain").value=1;renderFunnelLab()});$("flSelective").addEventListener("click",()=>{$("flRetain").value=.1;renderFunnelLab()});
+$("flResample").addEventListener("click",()=>{$("flSeed").value=(+$("flSeed").value||1)%2147483646+1;renderFunnelLab()});
+const tabViews=[["labTab","lab","lab"],["funnelTab","funnelLab","funnel"],["modelTab","model","model"]];
+function selectTab(view,writeHash=false){for(let [id,v,hash] of tabViews){$(id).setAttribute("aria-selected",v===view);$(v).hidden=v!==view;if(v===view&&writeHash&&typeof history!=="undefined"&&typeof location!=="undefined")history.replaceState(null,"",hash==="lab"?location.pathname+location.search:"#"+hash)}if(view==="funnelLab")renderFunnelLab()}
+for(let [id,view] of tabViews)$(id).addEventListener("click",()=>selectTab(view,true));
+function selectHash(){let h=typeof location!=="undefined"?location.hash.replace(/^#/,""):"";if(h==="publication-bias")h="funnel";let v=tabViews.find(a=>a[2]===h);selectTab(v?v[1]:"lab")}
+if(typeof window.addEventListener==="function")window.addEventListener("hashchange",selectHash);
+
+$("runBayes").addEventListener("click",runBayes);$("cancelBayes").addEventListener("click",()=>{stopBayes();$("bayesStatus").textContent="Fit cancelled"});$("fineBayes").addEventListener("change",()=>{clearBayes();if(bayesCache.has(bKey()))renderBayes(bayesCache.get(bKey()));else if($("autoBayes").checked)bayesTimer=setTimeout(runBayes,100)});$("autoBayes").addEventListener("change",()=>{if($("autoBayes").checked)runBayes();else{stopBayes();$("bayesStatus").textContent=$("bayesResults").hidden?"Automatic refit paused":$("bayesStatus").textContent}});
+window.GenMAWeb={applyModifiedPrecision,correlationK,knownTLogPDF,adaptiveTLogPDF,logSignificance,selectHash,simpleStudy,simpleRegression,simpleLocusPoint,get funnelState(){return flState},params,makeStudy,powerAt,critical,tcdf,quad,likelihood,fit,bayesFit,get state(){return state}};
+update();selectHash();
+</script>
+</body>
+</html>
